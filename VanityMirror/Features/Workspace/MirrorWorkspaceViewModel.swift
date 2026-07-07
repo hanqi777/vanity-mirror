@@ -7,6 +7,9 @@ import UIKit
 final class MirrorWorkspaceViewModel: ObservableObject {
     @Published private(set) var workspaceState = MirrorWorkspaceState()
     @Published private(set) var cameraAuthorizationState: CameraAuthorizationState = .notDetermined
+    @Published private(set) var defaultZoomPreset: ZoomPreset
+    @Published private(set) var defaultLightingPreset: LightingPreset
+    @Published private(set) var remembersLastWorkspaceState: Bool
 
     private let camera: CameraSessionControlling
     private let lighting: LightingEngineType
@@ -23,8 +26,11 @@ final class MirrorWorkspaceViewModel: ObservableObject {
         self.lighting = lighting
         self.brightness = brightness
         self.settings = settings
-        workspaceState.zoomPreset = settings.defaultZoomPreset
-        workspaceState.activeLightingPreset = settings.defaultLightingPreset
+        defaultZoomPreset = settings.defaultZoomPreset
+        defaultLightingPreset = settings.defaultLightingPreset
+        remembersLastWorkspaceState = settings.remembersLastWorkspaceState
+        workspaceState.zoomPreset = defaultZoomPreset
+        workspaceState.activeLightingPreset = defaultLightingPreset
     }
 
     var previewLayer: AVCaptureVideoPreviewLayer? {
@@ -37,11 +43,21 @@ final class MirrorWorkspaceViewModel: ObservableObject {
     }
 
     func handleScenePhaseChange(_ phase: ScenePhase) {
-        guard phase != .active else { return }
-        workspaceState.isFrozen = false
-        workspaceState.markup.removeAll()
-        brightness.restoreIfNeeded()
-        camera.stopSession()
+        switch phase {
+        case .active:
+            cameraAuthorizationState = camera.authorizationState
+            camera.startSession()
+            if workspaceState.lightingIntensity > 0 {
+                brightness.applyTemporaryBrightness(CGFloat(workspaceState.lightingIntensity))
+            }
+        case .inactive, .background:
+            workspaceState.isFrozen = false
+            workspaceState.markup.removeAll()
+            brightness.restoreIfNeeded()
+            camera.stopSession()
+        @unknown default:
+            break
+        }
     }
 
     func openSystemSettings() {
@@ -51,20 +67,25 @@ final class MirrorWorkspaceViewModel: ObservableObject {
 
     func selectZoom(_ preset: ZoomPreset) {
         workspaceState.zoomPreset = preset
-        settings.defaultZoomPreset = preset
     }
 
     func selectLightingPreset(_ preset: LightingPreset) {
         workspaceState.activeLightingPreset = preset
+    }
+
+    func setDefaultZoomPreset(_ preset: ZoomPreset) {
+        defaultZoomPreset = preset
+        settings.defaultZoomPreset = preset
+    }
+
+    func setDefaultLightingPreset(_ preset: LightingPreset) {
+        defaultLightingPreset = preset
         settings.defaultLightingPreset = preset
     }
 
     func setRemembersLastWorkspaceState(_ remembers: Bool) {
+        remembersLastWorkspaceState = remembers
         settings.remembersLastWorkspaceState = remembers
-    }
-
-    var remembersLastWorkspaceState: Bool {
-        settings.remembersLastWorkspaceState
     }
 
     func updateLightingIntensity(_ value: Double) {

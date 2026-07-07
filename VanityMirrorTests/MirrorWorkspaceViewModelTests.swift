@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import VanityMirror
 
@@ -9,10 +10,34 @@ private final class TestBrightnessScreen: BrightnessScreenType {
     var brightness: CGFloat
 }
 
+private final class SpyCameraSessionController: CameraSessionControlling {
+    var authorizationState: CameraAuthorizationState = .authorized
+    var isMirroredPreviewEnabled = true
+    var previewLayer: AVCaptureVideoPreviewLayer?
+    private(set) var startSessionCallCount = 0
+    private(set) var stopSessionCallCount = 0
+
+    func requestAccessIfNeeded() async {}
+
+    func startSession() {
+        startSessionCallCount += 1
+    }
+
+    func stopSession() {
+        stopSessionCallCount += 1
+    }
+
+    func setZoomPreset(_ preset: ZoomPreset) async throws {}
+
+    func captureFrozenFrame() async throws -> CGImage {
+        throw NSError(domain: "SpyCameraSessionController", code: 1)
+    }
+}
+
 @MainActor
 final class MirrorWorkspaceViewModelTests: XCTestCase {
     func test_background_transition_restores_brightness_and_clears_frozen_state() async {
-        let camera = CameraSessionController.makePreviewlessStub()
+        let camera = SpyCameraSessionController()
         let screen = TestBrightnessScreen(initial: 0.25)
         let brightness = BrightnessController(screen: screen)
         let settings = SettingsStore(defaults: UserDefaults(suiteName: #function)!)
@@ -24,6 +49,67 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
 
         XCTAssertFalse(viewModel.workspaceState.isFrozen)
         XCTAssertEqual(screen.brightness, 0.25, accuracy: 0.001)
+        XCTAssertEqual(camera.stopSessionCallCount, 1)
+    }
+
+    func test_active_transition_restarts_camera_session_and_reapplies_brightness() {
+        let camera = SpyCameraSessionController()
+        let screen = TestBrightnessScreen(initial: 0.25)
+        let brightness = BrightnessController(screen: screen)
+        let settings = SettingsStore(defaults: UserDefaults(suiteName: #function)!)
+        let viewModel = MirrorWorkspaceViewModel(camera: camera, lighting: LightingEngine(), brightness: brightness, settings: settings)
+
+        viewModel.updateLightingIntensity(0.6)
+        viewModel.handleScenePhaseChange(.background)
+        viewModel.handleScenePhaseChange(.active)
+
+        XCTAssertEqual(camera.startSessionCallCount, 1)
+        XCTAssertEqual(screen.brightness, 0.6, accuracy: 0.001)
+    }
+
+    func test_selecting_workspace_zoom_does_not_change_default_zoom_setting() {
+        let camera = SpyCameraSessionController()
+        let settingsDefaults = UserDefaults(suiteName: #function)!
+        let settings = SettingsStore(defaults: settingsDefaults)
+        settings.defaultZoomPreset = .twoX
+        let viewModel = MirrorWorkspaceViewModel(
+            camera: camera,
+            lighting: LightingEngine(),
+            brightness: BrightnessController(screen: TestBrightnessScreen(initial: 0.5)),
+            settings: settings
+        )
+
+        viewModel.selectZoom(.fiveX)
+
+        XCTAssertEqual(viewModel.workspaceState.zoomPreset, .fiveX)
+        XCTAssertEqual(settings.defaultZoomPreset, .twoX)
+        XCTAssertEqual(viewModel.defaultZoomPreset, .twoX)
+    }
+
+    func test_updating_default_settings_persists_without_overwriting_live_workspace() {
+        let camera = SpyCameraSessionController()
+        let settingsDefaults = UserDefaults(suiteName: #function)!
+        let settings = SettingsStore(defaults: settingsDefaults)
+        settings.defaultZoomPreset = .twoX
+        settings.defaultLightingPreset = LightingPreset.releaseOneCatalog[0]
+        let viewModel = MirrorWorkspaceViewModel(
+            camera: camera,
+            lighting: LightingEngine(),
+            brightness: BrightnessController(screen: TestBrightnessScreen(initial: 0.5)),
+            settings: settings
+        )
+
+        viewModel.selectZoom(.fiveX)
+        viewModel.selectLightingPreset(LightingPreset.releaseOneCatalog[1])
+        viewModel.setDefaultZoomPreset(.tenX)
+        viewModel.setDefaultLightingPreset(LightingPreset.releaseOneCatalog[2])
+
+        XCTAssertEqual(settings.defaultZoomPreset, .tenX)
+        XCTAssertEqual(settings.defaultLightingPreset.id, LightingPreset.releaseOneCatalog[2].id)
+        XCTAssertEqual(viewModel.defaultZoomPreset, .tenX)
+        XCTAssertEqual(viewModel.defaultLightingPreset.id, LightingPreset.releaseOneCatalog[2].id)
+        XCTAssertEqual(viewModel.workspaceState.zoomPreset, .fiveX)
+        XCTAssertEqual(viewModel.workspaceState.activeLightingPreset.id, LightingPreset.releaseOneCatalog[1].id)
     }
 
     func test_toggle_freeze_captures_frame_and_enters_frozen_state() async throws {

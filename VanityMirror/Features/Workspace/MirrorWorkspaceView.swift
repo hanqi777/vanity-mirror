@@ -10,42 +10,46 @@ struct MirrorWorkspaceView: View {
     }
 
     var body: some View {
-        VStack(spacing: 16) {
-            if viewModel.cameraAuthorizationState == .denied || viewModel.cameraAuthorizationState == .restricted {
-                CameraPermissionView(openSystemSettings: viewModel.openSystemSettings)
-            } else {
-                MirrorViewportView(viewModel: viewModel)
-                PrimaryControlsView(viewModel: viewModel)
-                if viewModel.workspaceState.isFrozen {
-                    FrozenMarkupPanelView(viewModel: viewModel)
+        NavigationStack {
+            VStack(spacing: 16) {
+                if viewModel.cameraAuthorizationState == .denied || viewModel.cameraAuthorizationState == .restricted {
+                    CameraPermissionView(openSystemSettings: viewModel.openSystemSettings)
                 } else {
-                    LightingPanelView(viewModel: viewModel)
+                    MirrorViewportView(viewModel: viewModel)
+                    PrimaryControlsView(viewModel: viewModel)
+                    if viewModel.workspaceState.isFrozen {
+                        FrozenMarkupPanelView(viewModel: viewModel)
+                    } else {
+                        LightingPanelView(viewModel: viewModel)
+                    }
+                }
+            }
+            .padding()
+            .navigationTitle("Vanity Mirror")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("设置") {
+                        isShowingSettings = true
+                    }
+                    .accessibilityIdentifier("workspace.settings.button")
                 }
             }
         }
-        .padding()
         .task {
             viewModel.onAppear()
         }
         .onChange(of: scenePhase) { _, newPhase in
             viewModel.handleScenePhaseChange(newPhase)
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("设置") {
-                    isShowingSettings = true
-                }
-            }
-        }
         .sheet(isPresented: $isShowingSettings) {
             SettingsSheetView(
                 defaultZoomPreset: Binding(
-                    get: { viewModel.workspaceState.zoomPreset },
-                    set: { viewModel.selectZoom($0) }
+                    get: { viewModel.defaultZoomPreset },
+                    set: { viewModel.setDefaultZoomPreset($0) }
                 ),
                 defaultLightingPreset: Binding(
-                    get: { viewModel.workspaceState.activeLightingPreset },
-                    set: { viewModel.selectLightingPreset($0) }
+                    get: { viewModel.defaultLightingPreset },
+                    set: { viewModel.setDefaultLightingPreset($0) }
                 ),
                 remembersLastWorkspaceState: Binding(
                     get: { viewModel.remembersLastWorkspaceState },

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingsSheetView: View {
+    @Environment(\.dismiss) private var dismiss
     @Binding var defaultZoomPreset: ZoomPreset
     @Binding var defaultLightingPreset: LightingPreset
     @Binding var remembersLastWorkspaceState: Bool
@@ -15,6 +16,7 @@ struct SettingsSheetView: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                    .accessibilityIdentifier("settings.defaultZoom.segmentedControl")
                 }
 
                 Section("默认光效") {
@@ -34,13 +36,23 @@ struct SettingsSheetView: View {
                             Text(preset.name).tag(preset.id)
                         }
                     }
+                    .accessibilityIdentifier("settings.defaultLighting.picker")
                 }
 
                 Section {
                     Toggle("记住上次设置", isOn: $remembersLastWorkspaceState)
+                        .accessibilityIdentifier("settings.rememberLastState.toggle")
                 }
             }
             .navigationTitle("设置")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("完成") {
+                        dismiss()
+                    }
+                    .accessibilityIdentifier("settings.done.button")
+                }
+            }
         }
     }
 }
