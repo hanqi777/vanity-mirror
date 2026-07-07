@@ -4,6 +4,7 @@ protocol SettingsStoreType {
     var defaultZoomPreset: ZoomPreset { get set }
     var defaultLightingPreset: LightingPreset { get set }
     var remembersLastWorkspaceState: Bool { get set }
+    var lastWorkspaceState: MirrorWorkspaceState? { get set }
 }
 
 final class SettingsStore: SettingsStoreType {
@@ -13,6 +14,7 @@ final class SettingsStore: SettingsStoreType {
         static let zoom = "defaultZoomPreset"
         static let lighting = "defaultLightingPreset"
         static let rememberState = "remembersLastWorkspaceState"
+        static let lastWorkspaceState = "lastWorkspaceStateData"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -50,6 +52,23 @@ final class SettingsStore: SettingsStoreType {
         }
         set {
             defaults.set(newValue, forKey: Keys.rememberState)
+        }
+    }
+
+    var lastWorkspaceState: MirrorWorkspaceState? {
+        get {
+            guard let data = defaults.data(forKey: Keys.lastWorkspaceState) else {
+                return nil
+            }
+
+            return try? JSONDecoder().decode(MirrorWorkspaceState.self, from: data)
+        }
+        set {
+            if let newValue, let data = try? JSONEncoder().encode(newValue) {
+                defaults.set(data, forKey: Keys.lastWorkspaceState)
+            } else {
+                defaults.removeObject(forKey: Keys.lastWorkspaceState)
+            }
         }
     }
 }

@@ -16,6 +16,7 @@ protocol CameraSessionControlling: AnyObject {
     var isMirroredPreviewEnabled: Bool { get }
     var previewLayer: AVCaptureVideoPreviewLayer? { get }
 
+    func refreshAuthorizationState()
     func requestAccessIfNeeded() async
     func startSession()
     func stopSession()
@@ -73,6 +74,23 @@ final class CameraSessionController: NSObject, CameraSessionControlling {
             return
         }
 
+        refreshAuthorizationState()
+
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .notDetermined:
+            let granted = await AVCaptureDevice.requestAccess(for: .video)
+            authorizationState = granted ? .authorized : .denied
+        default:
+            break
+        }
+    }
+
+    func refreshAuthorizationState() {
+        if usesFallbackPreview {
+            authorizationState = .authorized
+            return
+        }
+
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             authorizationState = .authorized
@@ -81,8 +99,7 @@ final class CameraSessionController: NSObject, CameraSessionControlling {
         case .restricted:
             authorizationState = .restricted
         case .notDetermined:
-            let granted = await AVCaptureDevice.requestAccess(for: .video)
-            authorizationState = granted ? .authorized : .denied
+            authorizationState = .notDetermined
         @unknown default:
             authorizationState = .denied
         }
@@ -108,12 +125,7 @@ final class CameraSessionController: NSObject, CameraSessionControlling {
     }
 
     func setZoomPreset(_ preset: ZoomPreset) async throws {
-        guard let device = configuredDevice else {
-            if usesFallbackPreview {
-                return
-            }
-            throw CameraError.zoomUnavailable
-        }
+        let device = try await configuredDeviceForZoom()
 
         try await withCheckedThrowingContinuation { continuation in
             sessionQueue.async {
@@ -220,6 +232,22 @@ private extension CameraSessionController {
                 connection.isVideoMirrored = isMirroredPreviewEnabled
             }
         }
+    }
+
+    func configuredDeviceForZoom() async throws -> AVCaptureDevice {
+        if usesFallbackPreview {
+            throw CameraError.zoomUnavailable
+        }
+
+        configureSessionIfNeeded()
+
+        for _ in 0..<20 {
+            if let configuredDevice {
+                return configuredDevice
+            }
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        throw CameraError.zoomUnavailable
     }
 
     func applyMirroringIfPossible() {

@@ -21,6 +21,7 @@ struct CameraPermissionView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("cameraPermission.message")
 
                 Button("去设置开启") {
                     openSystemSettings()

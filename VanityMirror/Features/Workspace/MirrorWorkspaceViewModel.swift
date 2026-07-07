@@ -20,6 +20,7 @@ final class MirrorWorkspaceViewModel: ObservableObject {
     private let brightness: BrightnessControlling
     private var settings: SettingsStoreType
     private var hasStartedSession = false
+    private var freezeRequestID: UUID?
 
     init(
         camera: CameraSessionControlling,
@@ -34,9 +35,16 @@ final class MirrorWorkspaceViewModel: ObservableObject {
         defaultZoomPreset = settings.defaultZoomPreset
         defaultLightingPreset = settings.defaultLightingPreset
         remembersLastWorkspaceState = settings.remembersLastWorkspaceState
-        workspaceState.zoomPreset = defaultZoomPreset
-        workspaceState.activeLightingPreset = defaultLightingPreset
-        lightingPanelIntensity = max(settings.remembersLastWorkspaceState ? workspaceState.lightingIntensity : 0.65, 0.65)
+        workspaceState = remembersLastWorkspaceState
+            ? settings.lastWorkspaceState ?? Self.defaultWorkspaceState(
+                zoomPreset: defaultZoomPreset,
+                lightingPreset: defaultLightingPreset
+            )
+            : Self.defaultWorkspaceState(
+                zoomPreset: defaultZoomPreset,
+                lightingPreset: defaultLightingPreset
+            )
+        lightingPanelIntensity = max(workspaceState.lightingIntensity, 0.65)
         cameraAuthorizationState = camera.authorizationState
     }
 
@@ -59,7 +67,7 @@ final class MirrorWorkspaceViewModel: ObservableObject {
             guard cameraAuthorizationState == .authorized else { return }
 
             camera.startSession()
-            await applyZoomPreset(workspaceState.zoomPreset)
+            await applyZoomPresetWithRetry(workspaceState.zoomPreset)
             syncLightingFromWorkspace()
         }
     }
@@ -67,13 +75,18 @@ final class MirrorWorkspaceViewModel: ObservableObject {
     func handleScenePhaseChange(_ phase: ScenePhase) {
         switch phase {
         case .active:
-            cameraAuthorizationState = camera.authorizationState
-            camera.startSession()
             Task {
-                await applyZoomPreset(workspaceState.zoomPreset)
+                await camera.requestAccessIfNeeded()
+                cameraAuthorizationState = camera.authorizationState
+
+                guard cameraAuthorizationState == .authorized else { return }
+
+                camera.startSession()
+                await applyZoomPresetWithRetry(workspaceState.zoomPreset)
             }
             syncLightingFromWorkspace()
         case .inactive, .background:
+            freezeRequestID = nil
             workspaceState.isFrozen = false
             workspaceState.markup.removeAll()
             frozenFrameImage = nil
@@ -92,6 +105,7 @@ final class MirrorWorkspaceViewModel: ObservableObject {
 
     func selectZoom(_ preset: ZoomPreset) {
         workspaceState.zoomPreset = preset
+        persistWorkspaceStateIfNeeded()
         Task {
             await applyZoomPreset(preset)
         }
@@ -112,6 +126,7 @@ final class MirrorWorkspaceViewModel: ObservableObject {
 
     func selectLightingPreset(_ preset: LightingPreset) {
         workspaceState.activeLightingPreset = preset
+        persistWorkspaceStateIfNeeded()
         syncLightingFromWorkspace()
     }
 
@@ -128,6 +143,7 @@ final class MirrorWorkspaceViewModel: ObservableObject {
     func setRemembersLastWorkspaceState(_ remembers: Bool) {
         remembersLastWorkspaceState = remembers
         settings.remembersLastWorkspaceState = remembers
+        settings.lastWorkspaceState = remembers ? sanitizedWorkspaceStateForPersistence() : nil
     }
 
     func applyLightingPreset(_ preset: LightingPreset) {
@@ -140,30 +156,42 @@ final class MirrorWorkspaceViewModel: ObservableObject {
     func updateLightingIntensity(_ value: Double) {
         workspaceState.lightingIntensity = min(max(value, 0), 1)
         lightingPanelIntensity = max(workspaceState.lightingIntensity, 0.05)
+        persistWorkspaceStateIfNeeded()
         syncLightingFromWorkspace()
     }
 
     func clearLighting() {
         workspaceState.lightingIntensity = 0
+        persistWorkspaceStateIfNeeded()
         lightingAppearance = lighting.activate(preset: workspaceState.activeLightingPreset, intensity: 0)
         brightness.restoreIfNeeded()
     }
 
     func toggleFreeze() async {
         if workspaceState.isFrozen {
+            freezeRequestID = nil
             workspaceState.isFrozen = false
             workspaceState.markup.removeAll()
             frozenFrameImage = nil
             return
         }
 
+        let requestID = UUID()
+        freezeRequestID = requestID
+
         do {
             let image = try await camera.captureFrozenFrame()
+            guard freezeRequestID == requestID else { return }
             frozenFrameImage = image
             workspaceState.isFrozen = true
             isLightingPanelVisible = false
         } catch {
+            guard freezeRequestID == requestID else { return }
             frozenFrameImage = nil
+        }
+
+        if freezeRequestID == requestID {
+            freezeRequestID = nil
         }
     }
 
@@ -183,12 +211,27 @@ final class MirrorWorkspaceViewModel: ObservableObject {
 }
 
 private extension MirrorWorkspaceViewModel {
+    static func defaultWorkspaceState(
+        zoomPreset: ZoomPreset,
+        lightingPreset: LightingPreset
+    ) -> MirrorWorkspaceState {
+        var state = MirrorWorkspaceState()
+        state.zoomPreset = zoomPreset
+        state.activeLightingPreset = lightingPreset
+        return state
+    }
+
     func applyZoomPreset(_ preset: ZoomPreset) async {
         do {
             try await camera.setZoomPreset(preset)
         } catch {
             return
         }
+    }
+
+    func applyZoomPresetWithRetry(_ preset: ZoomPreset) async {
+        await applyZoomPreset(preset)
+        await applyZoomPreset(preset)
     }
 
     func syncLightingFromWorkspace() {
@@ -203,5 +246,17 @@ private extension MirrorWorkspaceViewModel {
             intensity: workspaceState.lightingIntensity
         )
         brightness.applyTemporaryBrightness(CGFloat(workspaceState.lightingIntensity))
+    }
+
+    func persistWorkspaceStateIfNeeded() {
+        guard remembersLastWorkspaceState else { return }
+        settings.lastWorkspaceState = sanitizedWorkspaceStateForPersistence()
+    }
+
+    func sanitizedWorkspaceStateForPersistence() -> MirrorWorkspaceState {
+        var persistedState = workspaceState
+        persistedState.isFrozen = false
+        persistedState.markup = []
+        return persistedState
     }
 }

@@ -56,6 +56,25 @@ final class BrightnessControllerTests: XCTestCase {
         XCTAssertEqual(screen.brightness, 0.55, accuracy: 0.001)
     }
 
+    func test_applyTemporaryBrightness_does_not_dim_screen_below_current_value() {
+        let screen = TestBrightnessScreen(initial: 0.8)
+        let controller = BrightnessController(screen: screen)
+
+        controller.applyTemporaryBrightness(0.35)
+
+        XCTAssertEqual(screen.brightness, 0.8, accuracy: 0.001)
+        XCTAssertTrue(controller.hasTemporaryOverride)
+    }
+
+    func test_applyTemporaryBrightness_can_raise_brightness_when_target_is_higher() {
+        let screen = TestBrightnessScreen(initial: 0.35)
+        let controller = BrightnessController(screen: screen)
+
+        controller.applyTemporaryBrightness(0.8)
+
+        XCTAssertEqual(screen.brightness, 0.8, accuracy: 0.001)
+    }
+
     func test_lighting_engine_returns_preset_tint_and_intensity_as_appearance() {
         let preset = LightingPreset(id: "soft", name: "Soft", tintHex: "#ABCDEF")
         let engine = LightingEngine()

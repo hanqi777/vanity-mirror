@@ -7,8 +7,9 @@ final class VanityMirrorUITests: XCTestCase {
 
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["需要相机权限"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["去设置开启"].exists)
+        XCTAssertTrue(app.staticTexts["cameraPermission.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["cameraPermission.message"].exists)
+        XCTAssertTrue(app.buttons["cameraPermission.openSettings.button"].exists)
     }
 
     func test_workspace_exposes_zoom_freeze_and_lighting_controls() {
@@ -16,11 +17,11 @@ final class VanityMirrorUITests: XCTestCase {
 
         app.launch()
 
-        XCTAssertTrue(app.buttons["2x"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["5x"].exists)
-        XCTAssertTrue(app.buttons["10x"].exists)
-        XCTAssertTrue(app.buttons["冻结"].exists)
-        XCTAssertTrue(app.buttons["补光"].exists)
+        XCTAssertTrue(app.buttons["workspace.zoom.2x"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["workspace.zoom.5x"].exists)
+        XCTAssertTrue(app.buttons["workspace.zoom.10x"].exists)
+        XCTAssertTrue(app.buttons["workspace.freeze.button"].exists)
+        XCTAssertTrue(app.buttons["workspace.lighting.button"].exists)
     }
 
     func test_settingsSheetCanBeOpenedFromToolbar() {
@@ -37,6 +38,8 @@ final class VanityMirrorUITests: XCTestCase {
         XCTAssertTrue(settingsTitle.waitForExistence(timeout: 5))
         XCTAssertTrue(app.segmentedControls["settings.defaultZoom.segmentedControl"].exists)
         XCTAssertTrue(app.switches["settings.rememberLastState.toggle"].exists)
+        XCTAssertTrue(app.staticTexts["settings.privacy.note"].exists)
+        XCTAssertTrue(app.buttons["settings.rating.button"].exists)
 
         app.buttons["settings.done.button"].tap()
 

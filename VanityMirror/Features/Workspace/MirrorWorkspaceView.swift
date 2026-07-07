@@ -11,21 +11,27 @@ struct MirrorWorkspaceView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                if showsCameraPermissionRecovery {
-                    CameraPermissionView(openSystemSettings: viewModel.openSystemSettings)
-                } else {
-                    MirrorViewportView(viewModel: viewModel)
-                    PrimaryControlsView(viewModel: viewModel)
-                    if viewModel.isLightingPanelVisible {
-                        LightingPanelView(viewModel: viewModel)
-                    }
-                    if viewModel.workspaceState.isFrozen {
-                        FrozenMarkupPanelView(viewModel: viewModel)
+            ScrollView {
+                VStack(spacing: 16) {
+                    if showsCameraPermissionRecovery {
+                        CameraPermissionView(openSystemSettings: viewModel.openSystemSettings)
+                            .frame(minHeight: 320)
+                    } else {
+                        MirrorViewportView(viewModel: viewModel)
+                        PrimaryControlsView(viewModel: viewModel)
+                        if viewModel.isLightingPanelVisible {
+                            LightingPanelView(viewModel: viewModel)
+                        }
+                        if viewModel.workspaceState.isFrozen {
+                            FrozenMarkupPanelView(viewModel: viewModel)
+                        }
                     }
                 }
+                .frame(maxWidth: 720)
+                .frame(maxWidth: .infinity)
+                .padding()
             }
-            .padding()
+            .scrollBounceBehavior(.basedOnSize)
             .navigationTitle("Vanity Mirror")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

@@ -12,14 +12,18 @@ struct FrozenMarkupPanelView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            HStack(spacing: 12) {
-                Button("添加点位") {
-                    viewModel.addPointMarkup(x: 0.5, y: 0.44)
-                }
+            Text("点按画面添加点位，或补一个简短标签。")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
 
+            HStack(spacing: 12) {
                 Button("添加标签") {
-                    viewModel.addShortLabelMarkup(text: "重点", x: 0.5, y: 0.62)
+                    let anchor = viewModel.workspaceState.markup.last.map {
+                        CGPoint(x: $0.normalizedX, y: min($0.normalizedY + 0.08, 0.94))
+                    } ?? CGPoint(x: 0.5, y: 0.62)
+                    viewModel.addShortLabelMarkup(text: "标记", x: anchor.x, y: anchor.y)
                 }
+                .accessibilityIdentifier("frozenMarkup.addLabel.button")
             }
             .buttonStyle(.bordered)
         }

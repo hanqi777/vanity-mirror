@@ -5,6 +5,7 @@ struct SettingsSheetView: View {
     @Binding var defaultZoomPreset: ZoomPreset
     @Binding var defaultLightingPreset: LightingPreset
     @Binding var remembersLastWorkspaceState: Bool
+    @State private var showingRatingPlaceholder = false
 
     var body: some View {
         NavigationStack {
@@ -45,7 +46,23 @@ struct SettingsSheetView: View {
                     Toggle("记住上次设置", isOn: $remembersLastWorkspaceState)
                         .accessibilityIdentifier("settings.rememberLastState.toggle")
                 } footer: {
-                    Text("只影响下一次进入工作区时的默认值，不覆盖当前会话中的实时缩放与补光选择。")
+                    Text("开启后会恢复上次使用的缩放、补光预设和亮度强度；冻结画面与标记仍只保留在当前会话。")
+                }
+
+                Section {
+                    Text("Vanity Mirror 仅在本机使用相机画面，不会上传或保存实时预览。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("settings.privacy.note")
+
+                    Button("评分与反馈") {
+                        showingRatingPlaceholder = true
+                    }
+                    .accessibilityIdentifier("settings.rating.button")
+                } header: {
+                    Text("隐私与支持")
+                } footer: {
+                    Text("评分入口占位，后续可接入 App Store 原生评分流程。")
                 }
             }
             .navigationTitle("设置")
@@ -57,6 +74,11 @@ struct SettingsSheetView: View {
                     }
                     .accessibilityIdentifier("settings.done.button")
                 }
+            }
+            .alert("评分与反馈", isPresented: $showingRatingPlaceholder) {
+                Button("知道了", role: .cancel) {}
+            } message: {
+                Text("这里预留给系统评分或反馈入口。")
             }
         }
     }

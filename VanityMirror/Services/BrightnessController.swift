@@ -43,7 +43,8 @@ final class BrightnessController: BrightnessControlling {
         if originalBrightness == nil {
             originalBrightness = screen.brightness
         }
-        screen.brightness = min(max(value, 0), 1)
+        let clamped = min(max(value, 0), 1)
+        screen.brightness = max(screen.brightness, clamped)
     }
 
     func restoreIfNeeded() {

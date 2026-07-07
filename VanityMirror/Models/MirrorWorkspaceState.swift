@@ -1,4 +1,4 @@
-struct MirrorWorkspaceState: Equatable {
+struct MirrorWorkspaceState: Equatable, Codable {
     var zoomPreset: ZoomPreset = .twoX
     var activeLightingPreset: LightingPreset = LightingPreset.releaseOneCatalog[0]
     var lightingIntensity: Double = 0

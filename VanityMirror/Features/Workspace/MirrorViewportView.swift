@@ -4,32 +4,44 @@ struct MirrorViewportView: View {
     @ObservedObject var viewModel: MirrorWorkspaceViewModel
 
     var body: some View {
-        ZStack {
-            CameraPreviewView(previewLayer: viewModel.previewLayer)
-                .opacity(viewModel.workspaceState.isFrozen ? 0.25 : 1)
+        GeometryReader { geometry in
+            ZStack {
+                CameraPreviewView(previewLayer: viewModel.previewLayer)
+                    .opacity(viewModel.workspaceState.isFrozen ? 0.25 : 1)
 
-            if let frozenFrameImage = viewModel.frozenFrameImage {
-                Image(decorative: frozenFrameImage, scale: 1, orientation: .upMirrored)
-                    .resizable()
-                    .scaledToFill()
-                    .transition(.opacity)
+                if let frozenFrameImage = viewModel.frozenFrameImage {
+                    Image(decorative: frozenFrameImage, scale: 1, orientation: .upMirrored)
+                        .resizable()
+                        .scaledToFill()
+                        .transition(.opacity)
+                }
+
+                if viewModel.lightingAppearance.showsLighting {
+                    LightingOverlayView(appearance: viewModel.lightingAppearance)
+                }
+
+                FrozenMarkupOverlayView(markup: viewModel.workspaceState.markup)
+
+                if viewModel.workspaceState.isFrozen {
+                    RoundedRectangle(cornerRadius: CGFloat(Theme.workspaceCornerRadius))
+                        .strokeBorder(.white.opacity(0.65), lineWidth: 1.5)
+                }
             }
-
-            if viewModel.lightingAppearance.showsLighting {
-                LightingOverlayView(appearance: viewModel.lightingAppearance)
-            }
-
-            FrozenMarkupOverlayView(markup: viewModel.workspaceState.markup)
-
-            if viewModel.workspaceState.isFrozen {
-                RoundedRectangle(cornerRadius: CGFloat(Theme.workspaceCornerRadius))
-                    .strokeBorder(.white.opacity(0.65), lineWidth: 1.5)
+            .contentShape(Rectangle())
+            .onTapGesture(coordinateSpace: .local) { location in
+                guard viewModel.workspaceState.isFrozen else { return }
+                let width = max(geometry.size.width, 1)
+                let height = max(geometry.size.height, 1)
+                let normalizedX = min(max(location.x / width, 0), 1)
+                let normalizedY = min(max(location.y / height, 0), 1)
+                viewModel.addPointMarkup(x: normalizedX, y: normalizedY)
             }
         }
         .frame(maxWidth: .infinity)
         .aspectRatio(3 / 4, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: CGFloat(Theme.workspaceCornerRadius), style: .continuous))
         .background(Color.black, in: RoundedRectangle(cornerRadius: CGFloat(Theme.workspaceCornerRadius), style: .continuous))
+        .accessibilityIdentifier("workspace.viewport")
         .overlay(alignment: .topLeading) {
             if viewModel.workspaceState.isFrozen {
                 Text("已冻结")
@@ -39,6 +51,7 @@ struct MirrorViewportView: View {
                     .padding(.vertical, 8)
                     .background(.black.opacity(0.5), in: Capsule())
                     .padding(14)
+                    .accessibilityIdentifier("workspace.frozen.badge")
             }
         }
     }
