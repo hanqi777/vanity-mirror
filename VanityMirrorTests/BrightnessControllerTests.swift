@@ -1,6 +1,14 @@
 import XCTest
 @testable import VanityMirror
 
+private final class TestBrightnessScreen: BrightnessScreenType {
+    var brightness: CGFloat
+
+    init(initial: CGFloat) {
+        brightness = initial
+    }
+}
+
 final class BrightnessControllerTests: XCTestCase {
     func test_restore_returns_brightness_to_original_value() {
         let screen = TestBrightnessScreen(initial: 0.35)
@@ -10,6 +18,28 @@ final class BrightnessControllerTests: XCTestCase {
         controller.restoreIfNeeded()
 
         XCTAssertEqual(screen.brightness, 0.35, accuracy: 0.001)
+    }
+
+    func test_controller_retains_screen_for_later_apply_and_restore() {
+        let controller: BrightnessController
+        weak var retainedScreen: TestBrightnessScreen?
+
+        do {
+            let screen = TestBrightnessScreen(initial: 0.35)
+            retainedScreen = screen
+            controller = BrightnessController(screen: screen)
+        }
+
+        XCTAssertNotNil(retainedScreen)
+
+        controller.applyTemporaryBrightness(0.9)
+        controller.restoreIfNeeded()
+
+        guard let retainedScreen else {
+            return XCTFail("Expected controller to retain its screen dependency")
+        }
+
+        XCTAssertEqual(retainedScreen.brightness, 0.35, accuracy: 0.001)
     }
 
     func test_lighting_engine_returns_preset_tint_and_intensity_as_appearance() {

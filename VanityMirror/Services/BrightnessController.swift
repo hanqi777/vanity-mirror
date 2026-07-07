@@ -5,14 +5,6 @@ protocol BrightnessScreenType: AnyObject {
     var brightness: CGFloat { get set }
 }
 
-final class TestBrightnessScreen: BrightnessScreenType {
-    var brightness: CGFloat
-
-    init(initial: CGFloat) {
-        brightness = initial
-    }
-}
-
 private final class MainBrightnessScreen: BrightnessScreenType {
     var brightness: CGFloat {
         get { UIScreen.main.brightness }
@@ -26,7 +18,7 @@ protocol BrightnessControlling {
 }
 
 final class BrightnessController: BrightnessControlling {
-    private weak var screen: BrightnessScreenType?
+    private let screen: BrightnessScreenType
     private var originalBrightness: CGFloat?
 
     convenience init() {
@@ -38,7 +30,6 @@ final class BrightnessController: BrightnessControlling {
     }
 
     func applyTemporaryBrightness(_ value: CGFloat) {
-        guard let screen else { return }
         if originalBrightness == nil {
             originalBrightness = screen.brightness
         }
@@ -46,7 +37,7 @@ final class BrightnessController: BrightnessControlling {
     }
 
     func restoreIfNeeded() {
-        guard let screen, let originalBrightness else { return }
+        guard let originalBrightness else { return }
         screen.brightness = originalBrightness
         self.originalBrightness = nil
     }
