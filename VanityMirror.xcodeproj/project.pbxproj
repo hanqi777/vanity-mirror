@@ -19,6 +19,9 @@
 		4A1D0000000000010000000A /* MirrorWorkspaceViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000500000002 /* MirrorWorkspaceViewModelTests.swift */; };
 		4A1D0000000000010000000B /* CameraSessionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000007 /* CameraSessionController.swift */; };
 		4A1D0000000000010000000C /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000008 /* CameraPreviewView.swift */; };
+		4A1D0000000000010000000D /* BrightnessControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000500000003 /* BrightnessControllerTests.swift */; };
+		4A1D0000000000010000000E /* BrightnessController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000009 /* BrightnessController.swift */; };
+		4A1D0000000000010000000F /* LightingEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D0000000000030000000A /* LightingEngine.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,9 +44,12 @@
 		4A1D00000000000300000006 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
 		4A1D00000000000300000007 /* CameraSessionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraSessionController.swift; sourceTree = "<group>"; };
 		4A1D00000000000300000008 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
+		4A1D00000000000300000009 /* BrightnessController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessController.swift; sourceTree = "<group>"; };
+		4A1D0000000000030000000A /* LightingEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingEngine.swift; sourceTree = "<group>"; };
 		4A1D00000000000400000001 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		4A1D00000000000500000001 /* LightingPresetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingPresetTests.swift; sourceTree = "<group>"; };
 		4A1D00000000000500000002 /* MirrorWorkspaceViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorWorkspaceViewModelTests.swift; sourceTree = "<group>"; };
+		4A1D00000000000500000003 /* BrightnessControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessControllerTests.swift; sourceTree = "<group>"; };
 		4A1D00000000000600000001 /* VanityMirror.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = VanityMirror.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4A1D00000000000700000001 /* VanityMirrorTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = VanityMirrorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -89,6 +95,7 @@
 		4A1D00000000000C00000003 /* VanityMirrorTests */ = {
 			isa = PBXGroup;
 			children = (
+				4A1D00000000000500000003 /* BrightnessControllerTests.swift */,
 				4A1D00000000000500000001 /* LightingPresetTests.swift */,
 				4A1D00000000000500000002 /* MirrorWorkspaceViewModelTests.swift */,
 			);
@@ -135,8 +142,10 @@
 		4A1D00000000000C00000008 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				4A1D00000000000300000009 /* BrightnessController.swift */,
 				4A1D00000000000300000007 /* CameraSessionController.swift */,
 				4A1D00000000000300000008 /* CameraPreviewView.swift */,
+				4A1D0000000000030000000A /* LightingEngine.swift */,
 				4A1D00000000000300000006 /* SettingsStore.swift */,
 			);
 			path = Services;
@@ -241,9 +250,11 @@
 			files = (
 				4A1D00000000000100000001 /* VanityMirrorApp.swift in Sources */,
 				4A1D00000000000100000002 /* AppDependencies.swift in Sources */,
+				4A1D0000000000010000000E /* BrightnessController.swift in Sources */,
 				4A1D0000000000010000000B /* CameraSessionController.swift in Sources */,
 				4A1D0000000000010000000C /* CameraPreviewView.swift in Sources */,
 				4A1D00000000000100000007 /* FrozenMarkup.swift in Sources */,
+				4A1D0000000000010000000F /* LightingEngine.swift in Sources */,
 				4A1D00000000000100000005 /* LightingPreset.swift in Sources */,
 				4A1D00000000000100000008 /* MirrorWorkspaceState.swift in Sources */,
 				4A1D00000000000100000009 /* SettingsStore.swift in Sources */,
@@ -256,6 +267,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4A1D0000000000010000000D /* BrightnessControllerTests.swift in Sources */,
 				4A1D00000000000100000004 /* LightingPresetTests.swift in Sources */,
 				4A1D0000000000010000000A /* MirrorWorkspaceViewModelTests.swift in Sources */,
 			);
