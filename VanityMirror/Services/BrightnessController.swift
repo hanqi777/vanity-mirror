@@ -13,6 +13,8 @@ private final class MainBrightnessScreen: BrightnessScreenType {
 }
 
 protocol BrightnessControlling {
+    var currentBrightness: CGFloat { get }
+    var hasTemporaryOverride: Bool { get }
     func applyTemporaryBrightness(_ value: CGFloat)
     func restoreIfNeeded()
 }
@@ -29,11 +31,19 @@ final class BrightnessController: BrightnessControlling {
         self.screen = screen
     }
 
+    var currentBrightness: CGFloat {
+        screen.brightness
+    }
+
+    var hasTemporaryOverride: Bool {
+        originalBrightness != nil
+    }
+
     func applyTemporaryBrightness(_ value: CGFloat) {
         if originalBrightness == nil {
             originalBrightness = screen.brightness
         }
-        screen.brightness = value
+        screen.brightness = min(max(value, 0), 1)
     }
 
     func restoreIfNeeded() {

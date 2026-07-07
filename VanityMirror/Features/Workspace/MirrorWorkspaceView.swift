@@ -17,10 +17,11 @@ struct MirrorWorkspaceView: View {
                 } else {
                     MirrorViewportView(viewModel: viewModel)
                     PrimaryControlsView(viewModel: viewModel)
+                    if viewModel.isLightingPanelVisible {
+                        LightingPanelView(viewModel: viewModel)
+                    }
                     if viewModel.workspaceState.isFrozen {
                         FrozenMarkupPanelView(viewModel: viewModel)
-                    } else {
-                        LightingPanelView(viewModel: viewModel)
                     }
                 }
             }

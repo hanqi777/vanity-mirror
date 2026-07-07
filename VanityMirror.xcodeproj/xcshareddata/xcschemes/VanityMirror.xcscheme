@@ -34,6 +34,20 @@
                ReferencedContainer = "container:VanityMirror.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "4A1D00000000000900000003"
+               BuildableName = "VanityMirrorUITests.xctest"
+               BlueprintName = "VanityMirrorUITests"
+               ReferencedContainer = "container:VanityMirror.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -49,6 +63,16 @@
                BlueprintIdentifier = "4A1D00000000000900000001"
                BuildableName = "VanityMirrorTests.xctest"
                BlueprintName = "VanityMirrorTests"
+               ReferencedContainer = "container:VanityMirror.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "4A1D00000000000900000003"
+               BuildableName = "VanityMirrorUITests.xctest"
+               BlueprintName = "VanityMirrorUITests"
                ReferencedContainer = "container:VanityMirror.xcodeproj">
             </BuildableReference>
          </TestableReference>
@@ -100,4 +124,3 @@
       revealArchiveInOrganizer = "YES">
    </ArchiveAction>
 </Scheme>
-

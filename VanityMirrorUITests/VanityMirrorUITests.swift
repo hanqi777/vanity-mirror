@@ -1,6 +1,18 @@
 import XCTest
 
 final class VanityMirrorUITests: XCTestCase {
+    func test_workspace_exposes_zoom_freeze_and_lighting_controls() {
+        let app = XCUIApplication()
+
+        app.launch()
+
+        XCTAssertTrue(app.buttons["2x"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["5x"].exists)
+        XCTAssertTrue(app.buttons["10x"].exists)
+        XCTAssertTrue(app.buttons["冻结"].exists)
+        XCTAssertTrue(app.buttons["补光"].exists)
+    }
+
     func test_settingsSheetCanBeOpenedFromToolbar() {
         let app = XCUIApplication()
 

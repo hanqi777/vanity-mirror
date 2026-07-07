@@ -19,9 +19,9 @@ struct SettingsSheetView: View {
                     .accessibilityIdentifier("settings.defaultZoom.segmentedControl")
                 }
 
-                Section("默认光效") {
+                Section("默认补光") {
                     Picker(
-                        "默认光效",
+                        "默认补光",
                         selection: Binding(
                             get: { defaultLightingPreset.id },
                             set: { selectedID in
@@ -42,6 +42,8 @@ struct SettingsSheetView: View {
                 Section {
                     Toggle("记住上次设置", isOn: $remembersLastWorkspaceState)
                         .accessibilityIdentifier("settings.rememberLastState.toggle")
+                } footer: {
+                    Text("只影响下一次进入工作区时的默认值，不覆盖当前会话中的实时缩放与补光选择。")
                 }
             }
             .navigationTitle("设置")
