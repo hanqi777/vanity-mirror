@@ -10,7 +10,7 @@ struct MirrorViewportView: View {
                     .opacity(viewModel.workspaceState.isFrozen ? 0.25 : 1)
 
                 if let frozenFrameImage = viewModel.frozenFrameImage {
-                    Image(decorative: frozenFrameImage, scale: 1, orientation: .upMirrored)
+                    Image(decorative: frozenFrameImage, scale: 1, orientation: .up)
                         .resizable()
                         .scaledToFill()
                         .transition(.opacity)

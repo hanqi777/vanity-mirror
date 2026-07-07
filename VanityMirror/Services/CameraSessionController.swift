@@ -52,6 +52,7 @@ final class CameraSessionController: NSObject, CameraSessionControlling {
     private var configuredDevice: AVCaptureDevice?
     private var isConfigured = false
     private var latestFrameImage: CGImage?
+    private let latestFrameImageLock = NSLock()
     private let usesFallbackPreview: Bool
 
     init(previewLayer: AVCaptureVideoPreviewLayer? = CameraSessionController.makeDefaultPreviewLayer()) {
@@ -143,7 +144,7 @@ final class CameraSessionController: NSObject, CameraSessionControlling {
     }
 
     func captureFrozenFrame() async throws -> CGImage {
-        if let latestFrameImage {
+        if let latestFrameImage = synchronizedLatestFrameImage() {
             return latestFrameImage
         }
 
@@ -230,6 +231,9 @@ private extension CameraSessionController {
             if let connection = videoOutput.connection(with: .video) {
                 connection.automaticallyAdjustsVideoMirroring = false
                 connection.isVideoMirrored = isMirroredPreviewEnabled
+                if connection.isVideoRotationAngleSupported(90) {
+                    connection.videoRotationAngle = 90
+                }
             }
         }
     }
@@ -254,6 +258,15 @@ private extension CameraSessionController {
         guard let connection = previewLayer?.connection else { return }
         connection.automaticallyAdjustsVideoMirroring = false
         connection.isVideoMirrored = isMirroredPreviewEnabled
+        if connection.isVideoRotationAngleSupported(90) {
+            connection.videoRotationAngle = 90
+        }
+    }
+
+    func synchronizedLatestFrameImage() -> CGImage? {
+        latestFrameImageLock.lock()
+        defer { latestFrameImageLock.unlock() }
+        return latestFrameImage
     }
 
     static func makeFallbackFrameImage() -> CGImage {
@@ -290,6 +303,8 @@ extension CameraSessionController: AVCaptureVideoDataOutputSampleBufferDelegate 
         let bounds = CGRect(x: 0, y: 0, width: CVPixelBufferGetWidth(pixelBuffer), height: CVPixelBufferGetHeight(pixelBuffer))
 
         guard let cgImage = Self.ciContext.createCGImage(ciImage, from: bounds) else { return }
+        latestFrameImageLock.lock()
         latestFrameImage = cgImage
+        latestFrameImageLock.unlock()
     }
 }

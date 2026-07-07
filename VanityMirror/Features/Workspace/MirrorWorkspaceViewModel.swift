@@ -83,8 +83,8 @@ final class MirrorWorkspaceViewModel: ObservableObject {
 
                 camera.startSession()
                 await applyZoomPresetWithRetry(workspaceState.zoomPreset)
+                syncLightingFromWorkspace()
             }
-            syncLightingFromWorkspace()
         case .inactive, .background:
             freezeRequestID = nil
             workspaceState.isFrozen = false
