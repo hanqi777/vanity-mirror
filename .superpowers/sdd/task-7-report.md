@@ -53,3 +53,49 @@ Result: PASS
 
 - The UITest path uses the intentional simulator fallback preview rather than a real camera feed, so the app stays testable without device camera access.
 - Final verification was limited to the brief-mandated targeted UITest command; broader regression coverage was not re-run in this task.
+
+## Task 7 follow-up: functional review fixes
+
+### Scope handled
+
+- Fixed the functional review findings inside the allowed files only.
+- Left the separate controller-owned scope question about `xcodeproj` / `xcscheme` untouched.
+
+### Behavior fixes
+
+- `MirrorWorkspaceViewModel.toggleFreeze()`
+  - Changed freeze entry semantics so the workspace only enters frozen mode after `camera.captureFrozenFrame()` succeeds.
+  - On capture failure, the workspace now stays live, keeps `isFrozen == false`, and does not surface frozen UI state.
+- `MirrorWorkspaceViewModel.toggleLightingPanel()`
+  - Chose the release-one semantic that better matches touch-up flow: the panel is an editor, not the effect toggle.
+  - Closing the panel now keeps the active fill-light effect and temporary brightness in place when intensity is still above zero.
+  - The panel can be reopened to adjust or cleared explicitly through the existing lighting actions.
+
+### Focused TDD coverage added
+
+- Added `test_toggle_freeze_keeps_live_state_when_capture_fails`
+  - Guards the regression where a failed capture still pushed the workspace into frozen mode.
+- Added `test_closing_lighting_panel_keeps_active_lighting_effect_applied`
+  - Guards the regression where closing the panel restored screen brightness while leaving lighting visuals active.
+
+### Focused verification
+
+Red run used to confirm the new tests caught the regressions:
+
+`xcodebuild test -project /Users/kyriehan/Desktop/vibe_coding/vanity-mirror/VanityMirror.xcodeproj -scheme VanityMirror -destination 'platform=iOS Simulator,name=iPhone 16' -only-testing:VanityMirrorTests/MirrorWorkspaceViewModelTests`
+
+Result before the fix: FAIL
+
+- `test_toggle_freeze_keeps_live_state_when_capture_fails`
+- `test_closing_lighting_panel_keeps_active_lighting_effect_applied`
+
+Green verification after the fix used the same command:
+
+`xcodebuild test -project /Users/kyriehan/Desktop/vibe_coding/vanity-mirror/VanityMirror.xcodeproj -scheme VanityMirror -destination 'platform=iOS Simulator,name=iPhone 16' -only-testing:VanityMirrorTests/MirrorWorkspaceViewModelTests`
+
+Result after the fix: PASS, 7 tests executed, 0 failures
+
+### Coverage note
+
+- The focused unit suite now covers both the success and failure branches of freeze capture state transitions.
+- The suite also now covers the panel-close path for active lighting so brightness and visual effect semantics stay aligned.

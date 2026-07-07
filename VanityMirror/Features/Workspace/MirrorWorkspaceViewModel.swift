@@ -105,9 +105,7 @@ final class MirrorWorkspaceViewModel: ObservableObject {
         }
 
         isLightingPanelVisible.toggle()
-        if !isLightingPanelVisible {
-            brightness.restoreIfNeeded()
-        } else if workspaceState.lightingIntensity > 0 {
+        if isLightingPanelVisible, workspaceState.lightingIntensity > 0 {
             brightness.applyTemporaryBrightness(CGFloat(workspaceState.lightingIntensity))
         }
     }
@@ -162,12 +160,11 @@ final class MirrorWorkspaceViewModel: ObservableObject {
         do {
             let image = try await camera.captureFrozenFrame()
             frozenFrameImage = image
+            workspaceState.isFrozen = true
+            isLightingPanelVisible = false
         } catch {
             frozenFrameImage = nil
         }
-
-        workspaceState.isFrozen = true
-        isLightingPanelVisible = false
     }
 
     func addPointMarkup(x: CGFloat, y: CGFloat) {

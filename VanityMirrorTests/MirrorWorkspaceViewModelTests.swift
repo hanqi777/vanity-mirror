@@ -11,9 +11,15 @@ private final class TestBrightnessScreen: BrightnessScreenType {
 }
 
 private final class SpyCameraSessionController: CameraSessionControlling {
+    enum CaptureResult {
+        case success(CGImage)
+        case failure(Error)
+    }
+
     var authorizationState: CameraAuthorizationState = .authorized
     var isMirroredPreviewEnabled = true
     var previewLayer: AVCaptureVideoPreviewLayer?
+    var captureResult: CaptureResult = .failure(NSError(domain: "SpyCameraSessionController", code: 1))
     private(set) var startSessionCallCount = 0
     private(set) var stopSessionCallCount = 0
 
@@ -30,7 +36,12 @@ private final class SpyCameraSessionController: CameraSessionControlling {
     func setZoomPreset(_ preset: ZoomPreset) async throws {}
 
     func captureFrozenFrame() async throws -> CGImage {
-        throw NSError(domain: "SpyCameraSessionController", code: 1)
+        switch captureResult {
+        case let .success(image):
+            return image
+        case let .failure(error):
+            throw error
+        }
     }
 }
 
@@ -122,5 +133,45 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
         await viewModel.toggleFreeze()
 
         XCTAssertTrue(viewModel.workspaceState.isFrozen)
+    }
+
+    func test_toggle_freeze_keeps_live_state_when_capture_fails() async {
+        let camera = SpyCameraSessionController()
+        let brightness = BrightnessController(screen: TestBrightnessScreen(initial: 0.5))
+        let settings = SettingsStore(defaults: UserDefaults(suiteName: #function)!)
+        let viewModel = MirrorWorkspaceViewModel(
+            camera: camera,
+            lighting: LightingEngine(),
+            brightness: brightness,
+            settings: settings
+        )
+
+        await viewModel.toggleFreeze()
+
+        XCTAssertFalse(viewModel.workspaceState.isFrozen)
+        XCTAssertFalse(viewModel.hasFrozenFrame)
+        XCTAssertFalse(viewModel.isLightingPanelVisible)
+    }
+
+    func test_closing_lighting_panel_keeps_active_lighting_effect_applied() {
+        let camera = SpyCameraSessionController()
+        let screen = TestBrightnessScreen(initial: 0.25)
+        let brightness = BrightnessController(screen: screen)
+        let settings = SettingsStore(defaults: UserDefaults(suiteName: #function)!)
+        let viewModel = MirrorWorkspaceViewModel(
+            camera: camera,
+            lighting: LightingEngine(),
+            brightness: brightness,
+            settings: settings
+        )
+
+        viewModel.updateLightingIntensity(0.7)
+        viewModel.toggleLightingPanel()
+        viewModel.toggleLightingPanel()
+
+        XCTAssertFalse(viewModel.isLightingPanelVisible)
+        XCTAssertEqual(viewModel.workspaceState.lightingIntensity, 0.7, accuracy: 0.001)
+        XCTAssertTrue(viewModel.lightingAppearance.showsLighting)
+        XCTAssertEqual(screen.brightness, 0.7, accuracy: 0.001)
     }
 }
