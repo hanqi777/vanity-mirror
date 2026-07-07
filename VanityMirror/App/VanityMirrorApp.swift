@@ -6,8 +6,7 @@ struct VanityMirrorApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Text("Vanity Mirror")
+            MirrorWorkspaceView(viewModel: dependencies.makeWorkspaceViewModel())
         }
     }
 }
-

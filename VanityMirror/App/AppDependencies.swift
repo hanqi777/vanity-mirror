@@ -15,4 +15,14 @@ struct AppDependencies {
         self.brightnessController = brightnessController
         self.lightingEngine = lightingEngine
     }
+
+    @MainActor
+    func makeWorkspaceViewModel() -> MirrorWorkspaceViewModel {
+        MirrorWorkspaceViewModel(
+            camera: cameraSessionController,
+            lighting: lightingEngine,
+            brightness: brightnessController,
+            settings: settingsStore
+        )
+    }
 }
