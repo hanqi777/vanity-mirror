@@ -1,6 +1,7 @@
 import AVFoundation
 import CoreGraphics
 import SwiftUI
+import UIKit
 
 @MainActor
 final class MirrorWorkspaceViewModel: ObservableObject {
@@ -10,7 +11,7 @@ final class MirrorWorkspaceViewModel: ObservableObject {
     private let camera: CameraSessionControlling
     private let lighting: LightingEngineType
     private let brightness: BrightnessControlling
-    private let settings: SettingsStoreType
+    private var settings: SettingsStoreType
 
     init(
         camera: CameraSessionControlling,
@@ -35,16 +36,42 @@ final class MirrorWorkspaceViewModel: ObservableObject {
         camera.startSession()
     }
 
+    func handleScenePhaseChange(_ phase: ScenePhase) {
+        guard phase != .active else { return }
+        workspaceState.isFrozen = false
+        workspaceState.markup.removeAll()
+        brightness.restoreIfNeeded()
+        camera.stopSession()
+    }
+
+    func openSystemSettings() {
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+        UIApplication.shared.open(url)
+    }
+
     func selectZoom(_ preset: ZoomPreset) {
         workspaceState.zoomPreset = preset
+        settings.defaultZoomPreset = preset
     }
 
     func selectLightingPreset(_ preset: LightingPreset) {
         workspaceState.activeLightingPreset = preset
+        settings.defaultLightingPreset = preset
+    }
+
+    func setRemembersLastWorkspaceState(_ remembers: Bool) {
+        settings.remembersLastWorkspaceState = remembers
+    }
+
+    var remembersLastWorkspaceState: Bool {
+        settings.remembersLastWorkspaceState
     }
 
     func updateLightingIntensity(_ value: Double) {
         workspaceState.lightingIntensity = value
+        if value > 0 {
+            brightness.applyTemporaryBrightness(CGFloat(value))
+        }
     }
 
     func toggleFreeze() async {

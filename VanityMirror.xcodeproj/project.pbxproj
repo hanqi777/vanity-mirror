@@ -29,6 +29,7 @@
 		4A1D00000000000100000014 /* LightingPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D0000000000030000000F /* LightingPanelView.swift */; };
 		4A1D00000000000100000015 /* FrozenMarkupPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000010 /* FrozenMarkupPanelView.swift */; };
 		4A1D00000000000100000016 /* CameraPermissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000011 /* CameraPermissionView.swift */; };
+		4A1D00000000000100000017 /* SettingsSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000012 /* SettingsSheetView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -60,6 +61,7 @@
 		4A1D0000000000030000000F /* LightingPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingPanelView.swift; sourceTree = "<group>"; };
 		4A1D00000000000300000010 /* FrozenMarkupPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrozenMarkupPanelView.swift; sourceTree = "<group>"; };
 		4A1D00000000000300000011 /* CameraPermissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPermissionView.swift; sourceTree = "<group>"; };
+		4A1D00000000000300000012 /* SettingsSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheetView.swift; sourceTree = "<group>"; };
 		4A1D00000000000400000001 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		4A1D00000000000500000001 /* LightingPresetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingPresetTests.swift; sourceTree = "<group>"; };
 		4A1D00000000000500000002 /* MirrorWorkspaceViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorWorkspaceViewModelTests.swift; sourceTree = "<group>"; };
@@ -170,6 +172,7 @@
 			isa = PBXGroup;
 			children = (
 				4A1D00000000000C0000000A /* Permissions */,
+				4A1D00000000000C0000000D /* Settings */,
 				4A1D00000000000C0000000B /* Workspace */,
 			);
 			path = Features;
@@ -194,6 +197,14 @@
 				4A1D0000000000030000000E /* PrimaryControlsView.swift */,
 			);
 			path = Workspace;
+			sourceTree = "<group>";
+		};
+		4A1D00000000000C0000000D /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				4A1D00000000000300000012 /* SettingsSheetView.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -309,6 +320,7 @@
 				4A1D00000000000100000008 /* MirrorWorkspaceState.swift in Sources */,
 				4A1D00000000000100000012 /* MirrorViewportView.swift in Sources */,
 				4A1D00000000000100000013 /* PrimaryControlsView.swift in Sources */,
+				4A1D00000000000100000017 /* SettingsSheetView.swift in Sources */,
 				4A1D00000000000100000009 /* SettingsStore.swift in Sources */,
 				4A1D00000000000100000003 /* Theme.swift in Sources */,
 				4A1D00000000000100000006 /* ZoomPreset.swift in Sources */,
