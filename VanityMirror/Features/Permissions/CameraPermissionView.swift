@@ -4,17 +4,33 @@ struct CameraPermissionView: View {
     let openSystemSettings: () -> Void
 
     var body: some View {
-        VStack(spacing: 16) {
-            Text("需要相机权限")
-                .font(.headline)
-            Text("请在系统设置中允许相机访问，才能继续使用镜像工作区。")
-                .font(.subheadline)
-                .multilineTextAlignment(.center)
+        VStack {
+            Spacer(minLength: 0)
 
-            Button("去设置开启") {
-                openSystemSettings()
+            VStack(spacing: 16) {
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 28, weight: .semibold))
+                    .foregroundStyle(.secondary)
+
+                Text("需要相机权限")
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("cameraPermission.title")
+
+                Text("请在系统设置中允许相机访问，才能继续使用镜像工作区。")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+
+                Button("去设置开启") {
+                    openSystemSettings()
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("cameraPermission.openSettings.button")
             }
-            .buttonStyle(.borderedProminent)
+            .frame(maxWidth: 320)
+
+            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding()

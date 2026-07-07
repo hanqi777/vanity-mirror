@@ -42,6 +42,20 @@ final class BrightnessControllerTests: XCTestCase {
         XCTAssertEqual(retainedScreen.brightness, 0.35, accuracy: 0.001)
     }
 
+    func test_restore_clears_previous_override_before_next_apply_cycle() {
+        let screen = TestBrightnessScreen(initial: 0.35)
+        let controller = BrightnessController(screen: screen)
+
+        controller.applyTemporaryBrightness(0.9)
+        controller.restoreIfNeeded()
+        screen.brightness = 0.55
+
+        controller.applyTemporaryBrightness(0.8)
+        controller.restoreIfNeeded()
+
+        XCTAssertEqual(screen.brightness, 0.55, accuracy: 0.001)
+    }
+
     func test_lighting_engine_returns_preset_tint_and_intensity_as_appearance() {
         let preset = LightingPreset(id: "soft", name: "Soft", tintHex: "#ABCDEF")
         let engine = LightingEngine()
@@ -50,6 +64,14 @@ final class BrightnessControllerTests: XCTestCase {
 
         XCTAssertEqual(engine.activePreset, preset)
         XCTAssertEqual(engine.intensity, 0.6, accuracy: 0.001)
-        XCTAssertEqual(appearance, LightingAppearance(edgeTintHex: "#ABCDEF", edgeOpacity: 0.6))
+        XCTAssertEqual(
+            appearance,
+            LightingAppearance(
+                edgeTintHex: "#ABCDEF",
+                edgeOpacity: 0.432,
+                centerGlowOpacity: 0.156,
+                showsLighting: true
+            )
+        )
     }
 }

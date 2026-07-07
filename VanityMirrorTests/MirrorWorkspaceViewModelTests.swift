@@ -174,4 +174,26 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.lightingAppearance.showsLighting)
         XCTAssertEqual(screen.brightness, 0.7, accuracy: 0.001)
     }
+
+    func test_opening_lighting_panel_from_frozen_state_returns_to_live_preview() async {
+        let camera = CameraSessionController.makePreviewlessStub()
+        let brightness = BrightnessController(screen: TestBrightnessScreen(initial: 0.25))
+        let settings = SettingsStore(defaults: UserDefaults(suiteName: #function)!)
+        let viewModel = MirrorWorkspaceViewModel(
+            camera: camera,
+            lighting: LightingEngine(),
+            brightness: brightness,
+            settings: settings
+        )
+
+        await viewModel.toggleFreeze()
+        viewModel.addPointMarkup(x: 0.3, y: 0.4)
+
+        viewModel.toggleLightingPanel()
+
+        XCTAssertTrue(viewModel.isLightingPanelVisible)
+        XCTAssertFalse(viewModel.workspaceState.isFrozen)
+        XCTAssertFalse(viewModel.hasFrozenFrame)
+        XCTAssertTrue(viewModel.workspaceState.markup.isEmpty)
+    }
 }

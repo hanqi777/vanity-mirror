@@ -15,6 +15,7 @@ struct SettingsSheetView: View {
                             Text(preset.label).tag(preset)
                         }
                     }
+                    .labelsHidden()
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("settings.defaultZoom.segmentedControl")
                 }
@@ -36,6 +37,7 @@ struct SettingsSheetView: View {
                             Text(preset.name).tag(preset.id)
                         }
                     }
+                    .labelsHidden()
                     .accessibilityIdentifier("settings.defaultLighting.picker")
                 }
 
@@ -47,6 +49,7 @@ struct SettingsSheetView: View {
                 }
             }
             .navigationTitle("设置")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("完成") {

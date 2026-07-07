@@ -12,7 +12,7 @@ struct MirrorWorkspaceView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
-                if viewModel.cameraAuthorizationState == .denied || viewModel.cameraAuthorizationState == .restricted {
+                if showsCameraPermissionRecovery {
                     CameraPermissionView(openSystemSettings: viewModel.openSystemSettings)
                 } else {
                     MirrorViewportView(viewModel: viewModel)
@@ -39,6 +39,9 @@ struct MirrorWorkspaceView: View {
         .task {
             viewModel.onAppear()
         }
+        .onDisappear {
+            viewModel.handleScenePhaseChange(.background)
+        }
         .onChange(of: scenePhase) { _, newPhase in
             viewModel.handleScenePhaseChange(newPhase)
         }
@@ -58,5 +61,11 @@ struct MirrorWorkspaceView: View {
                 )
             )
         }
+    }
+
+    private var showsCameraPermissionRecovery: Bool {
+        ProcessInfo.processInfo.arguments.contains("-cameraPermissionDenied")
+            || viewModel.cameraAuthorizationState == .denied
+            || viewModel.cameraAuthorizationState == .restricted
     }
 }
