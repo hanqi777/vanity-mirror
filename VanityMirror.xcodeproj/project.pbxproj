@@ -1,0 +1,402 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4A1D00000000000100000001 /* VanityMirrorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000200000001 /* VanityMirrorApp.swift */; };
+		4A1D00000000000100000002 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000001 /* AppDependencies.swift */; };
+		4A1D00000000000100000003 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000400000001 /* Theme.swift */; };
+		4A1D00000000000100000004 /* LightingPresetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000500000001 /* LightingPresetTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4A1D00000000000A00000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4A1D00000000000B00000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4A1D00000000000800000001;
+			remoteInfo = VanityMirror;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		4A1D00000000000200000001 /* VanityMirrorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VanityMirrorApp.swift; sourceTree = "<group>"; };
+		4A1D00000000000300000001 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
+		4A1D00000000000400000001 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		4A1D00000000000500000001 /* LightingPresetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingPresetTests.swift; sourceTree = "<group>"; };
+		4A1D00000000000600000001 /* VanityMirror.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = VanityMirror.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4A1D00000000000700000001 /* VanityMirrorTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = VanityMirrorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4A1D00000000000800000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A1D00000000000900000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4A1D00000000000C00000001 = {
+			isa = PBXGroup;
+			children = (
+				4A1D00000000000C00000002 /* VanityMirror */,
+				4A1D00000000000C00000003 /* VanityMirrorTests */,
+				4A1D00000000000C00000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4A1D00000000000C00000002 /* VanityMirror */ = {
+			isa = PBXGroup;
+			children = (
+				4A1D00000000000C00000005 /* App */,
+				4A1D00000000000C00000006 /* Design */,
+			);
+			path = VanityMirror;
+			sourceTree = "<group>";
+		};
+		4A1D00000000000C00000003 /* VanityMirrorTests */ = {
+			isa = PBXGroup;
+			children = (
+				4A1D00000000000500000001 /* LightingPresetTests.swift */,
+			);
+			path = VanityMirrorTests;
+			sourceTree = "<group>";
+		};
+		4A1D00000000000C00000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4A1D00000000000600000001 /* VanityMirror.app */,
+				4A1D00000000000700000001 /* VanityMirrorTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4A1D00000000000C00000005 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				4A1D00000000000200000001 /* VanityMirrorApp.swift */,
+				4A1D00000000000300000001 /* AppDependencies.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		4A1D00000000000C00000006 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				4A1D00000000000400000001 /* Theme.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4A1D00000000000800000001 /* VanityMirror */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A1D00000000000D00000001 /* Build configuration list for PBXNativeTarget "VanityMirror" */;
+			buildPhases = (
+				4A1D00000000000800000002 /* Frameworks */,
+				4A1D00000000000E00000001 /* Sources */,
+				4A1D00000000000F00000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VanityMirror;
+			productName = VanityMirror;
+			productReference = 4A1D00000000000600000001 /* VanityMirror.app */;
+			productType = "com.apple.product-type.application";
+		};
+		4A1D00000000000900000001 /* VanityMirrorTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A1D00000000000D00000002 /* Build configuration list for PBXNativeTarget "VanityMirrorTests" */;
+			buildPhases = (
+				4A1D00000000000900000002 /* Frameworks */,
+				4A1D00000000001000000001 /* Sources */,
+				4A1D00000000001100000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4A1D00000000001200000001 /* PBXTargetDependency */,
+			);
+			name = VanityMirrorTests;
+			productName = VanityMirrorTests;
+			productReference = 4A1D00000000000700000001 /* VanityMirrorTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4A1D00000000000B00000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					4A1D00000000000800000001 = {
+						CreatedOnToolsVersion = 26.5;
+					};
+					4A1D00000000000900000001 = {
+						CreatedOnToolsVersion = 26.5;
+						TestTargetID = 4A1D00000000000800000001;
+					};
+				};
+			};
+			buildConfigurationList = 4A1D00000000000D00000003 /* Build configuration list for PBXProject "VanityMirror" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 4A1D00000000000C00000001;
+			productRefGroup = 4A1D00000000000C00000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4A1D00000000000800000001 /* VanityMirror */,
+				4A1D00000000000900000001 /* VanityMirrorTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4A1D00000000000F00000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A1D00000000001100000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4A1D00000000000E00000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4A1D00000000000100000001 /* VanityMirrorApp.swift in Sources */,
+				4A1D00000000000100000002 /* AppDependencies.swift in Sources */,
+				4A1D00000000000100000003 /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A1D00000000001000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4A1D00000000000100000004 /* LightingPresetTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4A1D00000000001200000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4A1D00000000000800000001 /* VanityMirror */;
+			targetProxy = 4A1D00000000000A00000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4A1D00000000001300000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kyriehan.VanityMirror;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4A1D00000000001300000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kyriehan.VanityMirror;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		4A1D00000000001300000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kyriehan.VanityMirrorTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VanityMirror.app/VanityMirror";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4A1D00000000001300000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kyriehan.VanityMirrorTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VanityMirror.app/VanityMirror";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		4A1D00000000001300000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kyriehan.VanityMirror;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4A1D00000000001300000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kyriehan.VanityMirror;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4A1D00000000000D00000001 /* Build configuration list for PBXNativeTarget "VanityMirror" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4A1D00000000001300000001 /* Debug */,
+				4A1D00000000001300000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4A1D00000000000D00000002 /* Build configuration list for PBXNativeTarget "VanityMirrorTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4A1D00000000001300000003 /* Debug */,
+				4A1D00000000001300000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4A1D00000000000D00000003 /* Build configuration list for PBXProject "VanityMirror" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4A1D00000000001300000005 /* Debug */,
+				4A1D00000000001300000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4A1D00000000000B00000001 /* Project object */;
+}
