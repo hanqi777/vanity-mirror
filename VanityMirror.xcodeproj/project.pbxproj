@@ -11,6 +11,11 @@
 		4A1D00000000000100000002 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000001 /* AppDependencies.swift */; };
 		4A1D00000000000100000003 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000400000001 /* Theme.swift */; };
 		4A1D00000000000100000004 /* LightingPresetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000500000001 /* LightingPresetTests.swift */; };
+		4A1D00000000000100000005 /* LightingPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000002 /* LightingPreset.swift */; };
+		4A1D00000000000100000006 /* ZoomPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000003 /* ZoomPreset.swift */; };
+		4A1D00000000000100000007 /* FrozenMarkup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000004 /* FrozenMarkup.swift */; };
+		4A1D00000000000100000008 /* MirrorWorkspaceState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000005 /* MirrorWorkspaceState.swift */; };
+		4A1D00000000000100000009 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000006 /* SettingsStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -26,6 +31,11 @@
 /* Begin PBXFileReference section */
 		4A1D00000000000200000001 /* VanityMirrorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VanityMirrorApp.swift; sourceTree = "<group>"; };
 		4A1D00000000000300000001 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
+		4A1D00000000000300000002 /* LightingPreset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingPreset.swift; sourceTree = "<group>"; };
+		4A1D00000000000300000003 /* ZoomPreset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomPreset.swift; sourceTree = "<group>"; };
+		4A1D00000000000300000004 /* FrozenMarkup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrozenMarkup.swift; sourceTree = "<group>"; };
+		4A1D00000000000300000005 /* MirrorWorkspaceState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorWorkspaceState.swift; sourceTree = "<group>"; };
+		4A1D00000000000300000006 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
 		4A1D00000000000400000001 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		4A1D00000000000500000001 /* LightingPresetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingPresetTests.swift; sourceTree = "<group>"; };
 		4A1D00000000000600000001 /* VanityMirror.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = VanityMirror.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -64,6 +74,8 @@
 			children = (
 				4A1D00000000000C00000005 /* App */,
 				4A1D00000000000C00000006 /* Design */,
+				4A1D00000000000C00000007 /* Models */,
+				4A1D00000000000C00000008 /* Services */,
 			);
 			path = VanityMirror;
 			sourceTree = "<group>";
@@ -100,6 +112,25 @@
 				4A1D00000000000400000001 /* Theme.swift */,
 			);
 			path = Design;
+			sourceTree = "<group>";
+		};
+		4A1D00000000000C00000007 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				4A1D00000000000300000004 /* FrozenMarkup.swift */,
+				4A1D00000000000300000002 /* LightingPreset.swift */,
+				4A1D00000000000300000005 /* MirrorWorkspaceState.swift */,
+				4A1D00000000000300000003 /* ZoomPreset.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		4A1D00000000000C00000008 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				4A1D00000000000300000006 /* SettingsStore.swift */,
+			);
+			path = Services;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -201,7 +232,12 @@
 			files = (
 				4A1D00000000000100000001 /* VanityMirrorApp.swift in Sources */,
 				4A1D00000000000100000002 /* AppDependencies.swift in Sources */,
+				4A1D00000000000100000007 /* FrozenMarkup.swift in Sources */,
+				4A1D00000000000100000005 /* LightingPreset.swift in Sources */,
+				4A1D00000000000100000008 /* MirrorWorkspaceState.swift in Sources */,
+				4A1D00000000000100000009 /* SettingsStore.swift in Sources */,
 				4A1D00000000000100000003 /* Theme.swift in Sources */,
+				4A1D00000000000100000006 /* ZoomPreset.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
