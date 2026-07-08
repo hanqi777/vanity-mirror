@@ -31,7 +31,6 @@ struct MirrorWorkspaceView: View {
                 .frame(maxWidth: .infinity)
                 .padding()
             }
-            .scrollBounceBehavior(.basedOnSize)
             .navigationTitle("Vanity Mirror")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -48,7 +47,7 @@ struct MirrorWorkspaceView: View {
         .onDisappear {
             viewModel.handleScenePhaseChange(.background)
         }
-        .onChange(of: scenePhase) { _, newPhase in
+        .onChange(of: scenePhase) { newPhase in
             viewModel.handleScenePhaseChange(newPhase)
         }
         .sheet(isPresented: $isShowingSettings) {

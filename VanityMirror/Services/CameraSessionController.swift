@@ -231,9 +231,7 @@ private extension CameraSessionController {
             if let connection = videoOutput.connection(with: .video) {
                 connection.automaticallyAdjustsVideoMirroring = false
                 connection.isVideoMirrored = isMirroredPreviewEnabled
-                if connection.isVideoRotationAngleSupported(90) {
-                    connection.videoRotationAngle = 90
-                }
+                applyPortraitRotation(to: connection)
             }
         }
     }
@@ -258,8 +256,16 @@ private extension CameraSessionController {
         guard let connection = previewLayer?.connection else { return }
         connection.automaticallyAdjustsVideoMirroring = false
         connection.isVideoMirrored = isMirroredPreviewEnabled
-        if connection.isVideoRotationAngleSupported(90) {
-            connection.videoRotationAngle = 90
+        applyPortraitRotation(to: connection)
+    }
+
+    func applyPortraitRotation(to connection: AVCaptureConnection) {
+        if #available(iOS 17.0, *) {
+            if connection.isVideoRotationAngleSupported(90) {
+                connection.videoRotationAngle = 90
+            }
+        } else if connection.isVideoOrientationSupported {
+            connection.videoOrientation = .portrait
         }
     }
 
