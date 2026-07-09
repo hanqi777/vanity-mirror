@@ -25,4 +25,8 @@ struct AppDependencies {
             settings: settingsStore
         )
     }
+
+    var preferredAppLanguage: AppLanguage {
+        settingsStore.preferredAppLanguage
+    }
 }

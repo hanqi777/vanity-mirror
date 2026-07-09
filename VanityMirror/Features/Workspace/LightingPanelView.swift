@@ -4,39 +4,43 @@ struct LightingPanelView: View {
     @ObservedObject var viewModel: MirrorWorkspaceViewModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("补光预设")
-                    .font(.headline)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(L10n.lightingColor)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white)
+
                 Spacer()
-                if viewModel.workspaceState.lightingIntensity > 0 {
-                    Button("关闭") {
-                        viewModel.clearLighting()
-                    }
-                    .buttonStyle(.bordered)
-                }
+
+                Text(viewModel.workspaceState.activeLightingPreset.name)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.78))
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     ForEach(LightingPreset.releaseOneCatalog) { preset in
-                        LightingPresetButton(
+                        LightingSwatchButton(
                             preset: preset,
                             isSelected: viewModel.workspaceState.activeLightingPreset.id == preset.id,
                             action: { viewModel.applyLightingPreset(preset) }
                         )
                     }
                 }
+                .padding(.horizontal, 2)
             }
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("亮度")
-                        .font(.subheadline)
+                    Text(L10n.lightingBrightness)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.92))
+
                     Spacer()
+
                     Text("\(Int(viewModel.workspaceState.lightingIntensity * 100))%")
-                        .font(.footnote.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(Theme.subduedTextColor)
                 }
 
                 Slider(
@@ -46,57 +50,48 @@ struct LightingPanelView: View {
                     ),
                     in: 0...1
                 )
+                .tint(Color(hex: viewModel.workspaceState.activeLightingPreset.tintHex))
+
+                HStack {
+                    Text(L10n.soft)
+                    Spacer()
+                    Text(L10n.crisp)
+                }
+                .font(.caption2)
+                .foregroundStyle(Theme.subduedTextColor)
             }
         }
-        .padding(14)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .padding(.horizontal, 2)
+        .scaleEffect(0.9, anchor: .bottom)
     }
 }
 
-private struct LightingPresetButton: View {
+private struct LightingSwatchButton: View {
     let preset: LightingPreset
     let isSelected: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
+            ZStack {
                 Circle()
-                    .fill(swatchColor)
-                    .frame(width: 18, height: 18)
+                    .fill(Color(hex: preset.tintHex))
+                    .frame(width: 28, height: 28)
+                    .overlay(
+                        Circle()
+                            .strokeBorder(.white.opacity(0.18), lineWidth: 1)
+                    )
 
-                Text(preset.name)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.primary)
-                    .multilineTextAlignment(.leading)
+                if isSelected {
+                    Circle()
+                        .strokeBorder(.white, lineWidth: 2.5)
+                        .frame(width: 36, height: 36)
+                }
             }
-            .frame(width: 116, height: 74, alignment: .leading)
-            .padding(10)
-            .background(cardFill)
-            .overlay(cardStroke)
+            .frame(width: 40, height: 40)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    private var cardFill: some View {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .fill(isSelected ? Color.primary.opacity(0.1) : Color.secondary.opacity(0.08))
-    }
-
-    private var cardStroke: some View {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .stroke(isSelected ? Color.primary.opacity(0.3) : Color.clear, lineWidth: 1)
-    }
-
-    private var swatchColor: Color {
-        let sanitized = preset.tintHex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-        var value: UInt64 = 0
-        Scanner(string: sanitized).scanHexInt64(&value)
-
-        let red = Double((value >> 16) & 0xFF) / 255
-        let green = Double((value >> 8) & 0xFF) / 255
-        let blue = Double(value & 0xFF) / 255
-
-        return Color(red: red, green: green, blue: blue)
+        .accessibilityLabel(preset.name)
     }
 }

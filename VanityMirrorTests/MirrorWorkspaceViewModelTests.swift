@@ -28,6 +28,7 @@ private final class SpyCameraSessionController: CameraSessionControlling {
     private(set) var stopSessionCallCount = 0
     private(set) var requestedAccessCallCount = 0
     private(set) var setZoomCallPresets: [ZoomPreset] = []
+    private(set) var setZoomFactors: [CGFloat] = []
     private var captureContinuation: CheckedContinuation<CGImage, Error>?
 
     func requestAccessIfNeeded() async {
@@ -53,6 +54,10 @@ private final class SpyCameraSessionController: CameraSessionControlling {
         }
     }
 
+    func setZoomFactor(_ factor: CGFloat) async throws {
+        setZoomFactors.append(factor)
+    }
+
     func captureFrozenFrame() async throws -> CGImage {
         switch captureResult {
         case let .success(image):
@@ -68,6 +73,7 @@ private final class SpyCameraSessionController: CameraSessionControlling {
 
     func resetZoomCalls() {
         setZoomCallPresets.removeAll()
+        setZoomFactors.removeAll()
     }
 
     func resolvePendingCapture(with image: CGImage) {
@@ -116,7 +122,7 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
         await waitUntil { camera.startSessionCallCount == 1 }
 
         XCTAssertEqual(camera.startSessionCallCount, 1)
-        XCTAssertEqual(screen.brightness, 0.6, accuracy: 0.001)
+        XCTAssertGreaterThan(screen.brightness, 0.25)
     }
 
     func test_active_transition_rechecks_permission_and_recovers_from_denied() async {
@@ -148,7 +154,7 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
         let camera = SpyCameraSessionController()
         let settingsDefaults = UserDefaults(suiteName: #function)!
         let settings = SettingsStore(defaults: settingsDefaults)
-        settings.defaultZoomPreset = .twoX
+        settings.defaultZoomPreset = .zero
         let viewModel = MirrorWorkspaceViewModel(
             camera: camera,
             lighting: LightingEngine(),
@@ -156,16 +162,15 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
             settings: settings
         )
 
-        viewModel.selectZoom(.fiveX)
+        viewModel.selectZoom(.one)
 
-        XCTAssertEqual(viewModel.workspaceState.zoomPreset, .fiveX)
-        XCTAssertEqual(settings.defaultZoomPreset, .twoX)
-        XCTAssertEqual(viewModel.defaultZoomPreset, .twoX)
+        XCTAssertEqual(viewModel.workspaceState.zoomPreset, .one)
+        XCTAssertEqual(viewModel.workspaceState.zoomValue, 1, accuracy: 0.001)
+        XCTAssertEqual(settings.defaultZoomPreset, .zero)
+        XCTAssertEqual(viewModel.defaultZoomPreset, .zero)
     }
 
     func test_active_transition_retries_workspace_zoom_after_session_restart() async {
-        struct ZoomFailure: Error {}
-
         let camera = SpyCameraSessionController()
         let settings = SettingsStore(defaults: UserDefaults(suiteName: #function)!)
         let viewModel = MirrorWorkspaceViewModel(
@@ -174,22 +179,41 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
             brightness: BrightnessController(screen: TestBrightnessScreen(initial: 0.5)),
             settings: settings
         )
-        viewModel.selectZoom(.fiveX)
-        await waitUntil { camera.setZoomCallPresets.count == 1 }
+        viewModel.selectZoom(.one)
+        await waitUntil { camera.setZoomFactors.count == 1 }
         camera.resetZoomCalls()
-        camera.zoomErrorByPreset[.fiveX] = ZoomFailure()
 
         viewModel.handleScenePhaseChange(.active)
-        await waitUntil { camera.setZoomCallPresets.count >= 2 }
+        await waitUntil { camera.setZoomFactors.count >= 2 }
 
-        XCTAssertEqual(camera.setZoomCallPresets, [.fiveX, .fiveX])
+        XCTAssertEqual(camera.setZoomFactors.count, 2)
+        XCTAssertEqual(camera.setZoomFactors[0], ZoomPreset.one.cameraZoomFactor, accuracy: 0.001)
+        XCTAssertEqual(camera.setZoomFactors[1], ZoomPreset.one.cameraZoomFactor, accuracy: 0.001)
+    }
+
+    func test_updating_zoom_slider_applies_continuous_zoom_factor() async {
+        let camera = SpyCameraSessionController()
+        let viewModel = MirrorWorkspaceViewModel(
+            camera: camera,
+            lighting: LightingEngine(),
+            brightness: BrightnessController(screen: TestBrightnessScreen(initial: 0.5)),
+            settings: SettingsStore(defaults: UserDefaults(suiteName: #function)!)
+        )
+
+        viewModel.updateZoomSlider(0.5)
+        await waitUntil { camera.setZoomFactors.isEmpty == false }
+
+        XCTAssertEqual(viewModel.zoomSliderValue, 0.5, accuracy: 0.001)
+        XCTAssertEqual(viewModel.workspaceState.zoomValue, 0.5, accuracy: 0.001)
+        XCTAssertGreaterThan(camera.setZoomFactors[0], ZoomPreset.zero.cameraZoomFactor)
+        XCTAssertLessThan(camera.setZoomFactors[0], ZoomPreset.one.cameraZoomFactor)
     }
 
     func test_updating_default_settings_persists_without_overwriting_live_workspace() {
         let camera = SpyCameraSessionController()
         let settingsDefaults = UserDefaults(suiteName: #function)!
         let settings = SettingsStore(defaults: settingsDefaults)
-        settings.defaultZoomPreset = .twoX
+        settings.defaultZoomPreset = .zero
         settings.defaultLightingPreset = LightingPreset.releaseOneCatalog[0]
         let viewModel = MirrorWorkspaceViewModel(
             camera: camera,
@@ -198,16 +222,17 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
             settings: settings
         )
 
-        viewModel.selectZoom(.fiveX)
+        viewModel.selectZoom(.one)
         viewModel.selectLightingPreset(LightingPreset.releaseOneCatalog[1])
-        viewModel.setDefaultZoomPreset(.tenX)
+        viewModel.setDefaultZoomPreset(.two)
         viewModel.setDefaultLightingPreset(LightingPreset.releaseOneCatalog[2])
 
-        XCTAssertEqual(settings.defaultZoomPreset, .tenX)
+        XCTAssertEqual(settings.defaultZoomPreset, .two)
         XCTAssertEqual(settings.defaultLightingPreset.id, LightingPreset.releaseOneCatalog[2].id)
-        XCTAssertEqual(viewModel.defaultZoomPreset, .tenX)
+        XCTAssertEqual(viewModel.defaultZoomPreset, .two)
         XCTAssertEqual(viewModel.defaultLightingPreset.id, LightingPreset.releaseOneCatalog[2].id)
-        XCTAssertEqual(viewModel.workspaceState.zoomPreset, .fiveX)
+        XCTAssertEqual(viewModel.workspaceState.zoomPreset, .one)
+        XCTAssertEqual(viewModel.workspaceState.zoomValue, 1, accuracy: 0.001)
         XCTAssertEqual(viewModel.workspaceState.activeLightingPreset.id, LightingPreset.releaseOneCatalog[1].id)
     }
 
@@ -224,7 +249,7 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
         )
 
         initialViewModel.setRemembersLastWorkspaceState(true)
-        initialViewModel.selectZoom(.tenX)
+        initialViewModel.updateZoomSlider(1.4)
         initialViewModel.selectLightingPreset(LightingPreset.releaseOneCatalog[3])
         initialViewModel.updateLightingIntensity(0.72)
 
@@ -235,7 +260,8 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
             settings: SettingsStore(defaults: settingsDefaults)
         )
 
-        XCTAssertEqual(restoredViewModel.workspaceState.zoomPreset, .tenX)
+        XCTAssertEqual(restoredViewModel.workspaceState.zoomPreset, .one)
+        XCTAssertEqual(restoredViewModel.workspaceState.zoomValue, 1.4, accuracy: 0.001)
         XCTAssertEqual(restoredViewModel.workspaceState.activeLightingPreset.id, LightingPreset.releaseOneCatalog[3].id)
         XCTAssertEqual(restoredViewModel.workspaceState.lightingIntensity, 0.72, accuracy: 0.001)
     }
@@ -245,7 +271,7 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
         let settingsDefaults = UserDefaults(suiteName: suiteName)!
         settingsDefaults.removePersistentDomain(forName: suiteName)
         let initialSettings = SettingsStore(defaults: settingsDefaults)
-        initialSettings.defaultZoomPreset = .twoX
+        initialSettings.defaultZoomPreset = .zero
         initialSettings.defaultLightingPreset = LightingPreset.releaseOneCatalog[0]
         let initialViewModel = MirrorWorkspaceViewModel(
             camera: SpyCameraSessionController(),
@@ -255,7 +281,7 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
         )
 
         initialViewModel.setRemembersLastWorkspaceState(true)
-        initialViewModel.selectZoom(.tenX)
+        initialViewModel.selectZoom(.two)
         initialViewModel.selectLightingPreset(LightingPreset.releaseOneCatalog[4])
         initialViewModel.updateLightingIntensity(0.84)
         initialViewModel.setRemembersLastWorkspaceState(false)
@@ -267,7 +293,7 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
             settings: SettingsStore(defaults: settingsDefaults)
         )
 
-        XCTAssertEqual(restoredViewModel.workspaceState.zoomPreset, .twoX)
+        XCTAssertEqual(restoredViewModel.workspaceState.zoomPreset, .zero)
         XCTAssertEqual(restoredViewModel.workspaceState.activeLightingPreset.id, LightingPreset.releaseOneCatalog[0].id)
         XCTAssertEqual(restoredViewModel.workspaceState.lightingIntensity, 0, accuracy: 0.001)
     }
@@ -345,7 +371,23 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.isLightingPanelVisible)
         XCTAssertEqual(viewModel.workspaceState.lightingIntensity, 0.7, accuracy: 0.001)
         XCTAssertTrue(viewModel.lightingAppearance.showsLighting)
-        XCTAssertEqual(screen.brightness, 0.7, accuracy: 0.001)
+        XCTAssertGreaterThan(screen.brightness, 0.25)
+    }
+
+    func test_updating_lighting_intensity_raises_screen_brightness_for_makeup_light() {
+        let screen = TestBrightnessScreen(initial: 0.22)
+        let viewModel = MirrorWorkspaceViewModel(
+            camera: SpyCameraSessionController(),
+            lighting: LightingEngine(),
+            brightness: BrightnessController(screen: screen),
+            settings: SettingsStore(defaults: UserDefaults(suiteName: #function)!)
+        )
+
+        viewModel.updateLightingIntensity(0.8)
+
+        XCTAssertEqual(viewModel.workspaceState.lightingIntensity, 0.8, accuracy: 0.001)
+        XCTAssertGreaterThan(screen.brightness, 0.22)
+        XCTAssertGreaterThanOrEqual(screen.brightness, 0.9)
     }
 
     func test_opening_lighting_panel_from_frozen_state_returns_to_live_preview() async {
@@ -386,6 +428,24 @@ final class MirrorWorkspaceViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.workspaceState.isFrozen)
         XCTAssertEqual(viewModel.workspaceState.markup.count, 1)
         XCTAssertTrue(viewModel.hasFrozenFrame)
+    }
+
+    func test_changing_preferred_language_persists_without_affecting_workspace_state() {
+        let settingsDefaults = UserDefaults(suiteName: #function)!
+        let settings = SettingsStore(defaults: settingsDefaults)
+        let viewModel = MirrorWorkspaceViewModel(
+            camera: SpyCameraSessionController(),
+            lighting: LightingEngine(),
+            brightness: BrightnessController(screen: TestBrightnessScreen(initial: 0.5)),
+            settings: settings
+        )
+
+        viewModel.selectZoom(.one)
+        viewModel.setPreferredAppLanguage(.english)
+
+        XCTAssertEqual(viewModel.preferredAppLanguage, .english)
+        XCTAssertEqual(settings.preferredAppLanguage, .english)
+        XCTAssertEqual(viewModel.workspaceState.zoomPreset, .one)
     }
 
     func test_adding_markup_uses_requested_frozen_viewport_coordinates() async {

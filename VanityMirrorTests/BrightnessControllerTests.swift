@@ -76,7 +76,7 @@ final class BrightnessControllerTests: XCTestCase {
     }
 
     func test_lighting_engine_returns_preset_tint_and_intensity_as_appearance() {
-        let preset = LightingPreset(id: "soft", name: "Soft", tintHex: "#ABCDEF")
+        let preset = LightingPreset(id: "soft", tintHex: "#ABCDEF")
         let engine = LightingEngine()
 
         let appearance = engine.activate(preset: preset, intensity: 0.6)
@@ -87,8 +87,8 @@ final class BrightnessControllerTests: XCTestCase {
             appearance,
             LightingAppearance(
                 edgeTintHex: "#ABCDEF",
-                edgeOpacity: 0.432,
-                centerGlowOpacity: 0.156,
+                edgeOpacity: 0.57,
+                centerGlowOpacity: 0.336,
                 showsLighting: true
             )
         )

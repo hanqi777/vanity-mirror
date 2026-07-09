@@ -7,11 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4A1D00000000000100000019 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000013 /* Assets.xcassets */; };
 		4A1D00000000000100000001 /* VanityMirrorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000200000001 /* VanityMirrorApp.swift */; };
 		4A1D00000000000100000002 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000001 /* AppDependencies.swift */; };
 		4A1D00000000000100000003 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000400000001 /* Theme.swift */; };
 		4A1D00000000000100000004 /* LightingPresetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000500000001 /* LightingPresetTests.swift */; };
 		4A1D00000000000100000005 /* LightingPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000002 /* LightingPreset.swift */; };
+		4A1D0000000000010000001A /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000014 /* AppLanguage.swift */; };
 		4A1D00000000000100000006 /* ZoomPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000003 /* ZoomPreset.swift */; };
 		4A1D00000000000100000007 /* FrozenMarkup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000004 /* FrozenMarkup.swift */; };
 		4A1D00000000000100000008 /* MirrorWorkspaceState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000005 /* MirrorWorkspaceState.swift */; };
@@ -27,7 +29,6 @@
 		4A1D00000000000100000012 /* MirrorViewportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D0000000000030000000D /* MirrorViewportView.swift */; };
 		4A1D00000000000100000013 /* PrimaryControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D0000000000030000000E /* PrimaryControlsView.swift */; };
 		4A1D00000000000100000014 /* LightingPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D0000000000030000000F /* LightingPanelView.swift */; };
-		4A1D00000000000100000015 /* FrozenMarkupPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000010 /* FrozenMarkupPanelView.swift */; };
 		4A1D00000000000100000016 /* CameraPermissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000011 /* CameraPermissionView.swift */; };
 		4A1D00000000000100000017 /* SettingsSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000300000012 /* SettingsSheetView.swift */; };
 		4A1D00000000000100000018 /* VanityMirrorUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1D00000000000500000004 /* VanityMirrorUITests.swift */; };
@@ -67,9 +68,10 @@
 		4A1D0000000000030000000D /* MirrorViewportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorViewportView.swift; sourceTree = "<group>"; };
 		4A1D0000000000030000000E /* PrimaryControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryControlsView.swift; sourceTree = "<group>"; };
 		4A1D0000000000030000000F /* LightingPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingPanelView.swift; sourceTree = "<group>"; };
-		4A1D00000000000300000010 /* FrozenMarkupPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrozenMarkupPanelView.swift; sourceTree = "<group>"; };
 		4A1D00000000000300000011 /* CameraPermissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPermissionView.swift; sourceTree = "<group>"; };
 		4A1D00000000000300000012 /* SettingsSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheetView.swift; sourceTree = "<group>"; };
+		4A1D00000000000300000013 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4A1D00000000000300000014 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		4A1D00000000000400000001 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		4A1D00000000000500000001 /* LightingPresetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingPresetTests.swift; sourceTree = "<group>"; };
 		4A1D00000000000500000002 /* MirrorWorkspaceViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorWorkspaceViewModelTests.swift; sourceTree = "<group>"; };
@@ -118,6 +120,7 @@
 		4A1D00000000000C00000002 /* VanityMirror */ = {
 			isa = PBXGroup;
 			children = (
+				4A1D00000000000300000013 /* Assets.xcassets */,
 				4A1D00000000000C00000005 /* App */,
 				4A1D00000000000C00000006 /* Design */,
 				4A1D00000000000C00000009 /* Features */,
@@ -167,6 +170,7 @@
 		4A1D00000000000C00000007 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				4A1D00000000000300000014 /* AppLanguage.swift */,
 				4A1D00000000000300000004 /* FrozenMarkup.swift */,
 				4A1D00000000000300000002 /* LightingPreset.swift */,
 				4A1D00000000000300000005 /* MirrorWorkspaceState.swift */,
@@ -208,7 +212,6 @@
 		4A1D00000000000C0000000B /* Workspace */ = {
 			isa = PBXGroup;
 			children = (
-				4A1D00000000000300000010 /* FrozenMarkupPanelView.swift */,
 				4A1D0000000000030000000F /* LightingPanelView.swift */,
 				4A1D0000000000030000000C /* MirrorWorkspaceView.swift */,
 				4A1D0000000000030000000B /* MirrorWorkspaceViewModel.swift */,
@@ -337,6 +340,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4A1D00000000000100000019 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -369,8 +373,8 @@
 				4A1D00000000000100000007 /* FrozenMarkup.swift in Sources */,
 				4A1D0000000000010000000F /* LightingEngine.swift in Sources */,
 				4A1D00000000000100000016 /* CameraPermissionView.swift in Sources */,
+				4A1D0000000000010000001A /* AppLanguage.swift in Sources */,
 				4A1D00000000000100000005 /* LightingPreset.swift in Sources */,
-				4A1D00000000000100000015 /* FrozenMarkupPanelView.swift in Sources */,
 				4A1D00000000000100000014 /* LightingPanelView.swift in Sources */,
 				4A1D00000000000100000011 /* MirrorWorkspaceView.swift in Sources */,
 				4A1D00000000000100000010 /* MirrorWorkspaceViewModel.swift in Sources */,
@@ -429,7 +433,7 @@
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Vanity Mirror uses the front camera to show a mirrored live preview and freeze frames for markup.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Vanity Mirror uses the front camera to show a mirrored live preview and save still frames for close-up viewing.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -458,7 +462,7 @@
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Vanity Mirror uses the front camera to show a mirrored live preview and freeze frames for markup.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Vanity Mirror uses the front camera to show a mirrored live preview and save still frames for close-up viewing.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;

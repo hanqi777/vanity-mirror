@@ -4,26 +4,26 @@ struct SettingsSheetView: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var defaultZoomPreset: ZoomPreset
     @Binding var defaultLightingPreset: LightingPreset
+    @Binding var preferredAppLanguage: AppLanguage
     @Binding var remembersLastWorkspaceState: Bool
     @State private var showingRatingPlaceholder = false
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("默认缩放") {
-                    Picker("默认缩放", selection: $defaultZoomPreset) {
+                Section(L10n.defaultZoom) {
+                    Picker(L10n.defaultZoom, selection: $defaultZoomPreset) {
                         ForEach(ZoomPreset.allCases, id: \.rawValue) { preset in
                             Text(preset.label).tag(preset)
                         }
                     }
-                    .labelsHidden()
-                    .pickerStyle(.segmented)
+                    .pickerStyle(.navigationLink)
                     .accessibilityIdentifier("settings.defaultZoom.segmentedControl")
                 }
 
-                Section("默认补光") {
+                Section(L10n.defaultLighting) {
                     Picker(
-                        "默认补光",
+                        L10n.defaultLighting,
                         selection: Binding(
                             get: { defaultLightingPreset.id },
                             set: { selectedID in
@@ -42,43 +42,52 @@ struct SettingsSheetView: View {
                     .accessibilityIdentifier("settings.defaultLighting.picker")
                 }
 
-                Section {
-                    Toggle("记住上次设置", isOn: $remembersLastWorkspaceState)
-                        .accessibilityIdentifier("settings.rememberLastState.toggle")
-                } footer: {
-                    Text("开启后会恢复上次使用的缩放、补光预设和亮度强度；冻结画面与标记仍只保留在当前会话。")
+                Section(L10n.appLanguage) {
+                    Picker(L10n.appLanguage, selection: $preferredAppLanguage) {
+                        Text(L10n.languageSystem).tag(AppLanguage.system)
+                        Text(L10n.languageChinese).tag(AppLanguage.chinese)
+                        Text(L10n.languageEnglish).tag(AppLanguage.english)
+                    }
+                    .accessibilityIdentifier("settings.appLanguage.picker")
                 }
 
                 Section {
-                    Text("Vanity Mirror 仅在本机使用相机画面，不会上传或保存实时预览。")
+                    Toggle(L10n.rememberLastState, isOn: $remembersLastWorkspaceState)
+                        .accessibilityIdentifier("settings.rememberLastState.toggle")
+                } footer: {
+                    Text(L10n.rememberLastStateFooter)
+                }
+
+                Section {
+                    Text(L10n.privacyNote)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("settings.privacy.note")
 
-                    Button("评分与反馈") {
+                    Button(L10n.feedback) {
                         showingRatingPlaceholder = true
                     }
                     .accessibilityIdentifier("settings.rating.button")
                 } header: {
-                    Text("隐私与支持")
+                    Text(L10n.privacySupport)
                 } footer: {
-                    Text("评分入口占位，后续可接入 App Store 原生评分流程。")
+                    Text(L10n.feedbackFooter)
                 }
             }
-            .navigationTitle("设置")
+            .navigationTitle(L10n.settings)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("完成") {
+                    Button(L10n.done) {
                         dismiss()
                     }
                     .accessibilityIdentifier("settings.done.button")
                 }
             }
-            .alert("评分与反馈", isPresented: $showingRatingPlaceholder) {
-                Button("知道了", role: .cancel) {}
+            .alert(L10n.feedbackAlertTitle, isPresented: $showingRatingPlaceholder) {
+                Button(L10n.understood, role: .cancel) {}
             } message: {
-                Text("这里预留给系统评分或反馈入口。")
+                Text(L10n.feedbackAlertMessage)
             }
         }
     }

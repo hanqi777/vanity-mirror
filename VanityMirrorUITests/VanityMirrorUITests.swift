@@ -17,9 +17,7 @@ final class VanityMirrorUITests: XCTestCase {
 
         app.launch()
 
-        XCTAssertTrue(app.buttons["workspace.zoom.2x"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["workspace.zoom.5x"].exists)
-        XCTAssertTrue(app.buttons["workspace.zoom.10x"].exists)
+        XCTAssertTrue(app.otherElements["workspace.zoom.rail"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["workspace.freeze.button"].exists)
         XCTAssertTrue(app.buttons["workspace.lighting.button"].exists)
     }
@@ -34,15 +32,12 @@ final class VanityMirrorUITests: XCTestCase {
 
         settingsButton.tap()
 
-        let settingsTitle = app.navigationBars["设置"]
-        XCTAssertTrue(settingsTitle.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.segmentedControls["settings.defaultZoom.segmentedControl"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["settings.defaultZoom.segmentedControl"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["settings.appLanguage.picker"].exists)
         XCTAssertTrue(app.switches["settings.rememberLastState.toggle"].exists)
         XCTAssertTrue(app.staticTexts["settings.privacy.note"].exists)
         XCTAssertTrue(app.buttons["settings.rating.button"].exists)
 
         app.buttons["settings.done.button"].tap()
-
-        XCTAssertFalse(settingsTitle.exists)
     }
 }

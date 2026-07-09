@@ -35,6 +35,13 @@ protocol LightingEngineType {
 }
 
 final class LightingEngine: LightingEngineType {
+    private enum Tuning {
+        static let edgeStrength = 0.95
+        static let centerGlowStrength = 0.56
+        static let minimumScreenBrightness = 0.58
+        static let screenBrightnessBoost = 0.42
+    }
+
     private(set) var activePreset: LightingPreset?
     private(set) var intensity = 0.0
     private(set) var currentAppearance = LightingAppearance.inactive
@@ -45,8 +52,8 @@ final class LightingEngine: LightingEngineType {
         self.intensity = clampedIntensity
         currentAppearance = LightingAppearance(
             edgeTintHex: preset.tintHex,
-            edgeOpacity: clampedIntensity * 0.72,
-            centerGlowOpacity: clampedIntensity * 0.26,
+            edgeOpacity: clampedIntensity * Tuning.edgeStrength,
+            centerGlowOpacity: clampedIntensity * Tuning.centerGlowStrength,
             showsLighting: clampedIntensity > 0.01
         )
         return currentAppearance
@@ -56,5 +63,10 @@ final class LightingEngine: LightingEngineType {
         activePreset = nil
         intensity = 0
         currentAppearance = .inactive
+    }
+
+    static func recommendedScreenBrightness(for intensity: Double) -> CGFloat {
+        let clampedIntensity = min(max(intensity, 0), 1)
+        return CGFloat(Tuning.minimumScreenBrightness + clampedIntensity * Tuning.screenBrightnessBoost)
     }
 }

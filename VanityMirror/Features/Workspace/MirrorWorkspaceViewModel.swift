@@ -9,9 +9,11 @@ final class MirrorWorkspaceViewModel: ObservableObject {
     @Published private(set) var cameraAuthorizationState: CameraAuthorizationState = .notDetermined
     @Published private(set) var defaultZoomPreset: ZoomPreset
     @Published private(set) var defaultLightingPreset: LightingPreset
+    @Published private(set) var preferredAppLanguage: AppLanguage
     @Published private(set) var remembersLastWorkspaceState: Bool
     @Published private(set) var frozenFrameImage: CGImage?
     @Published private(set) var lightingAppearance: LightingAppearance = .inactive
+    @Published private(set) var zoomSliderValue: Double
     @Published var lightingPanelIntensity = 0.65
     @Published var isLightingPanelVisible = false
 
@@ -32,18 +34,26 @@ final class MirrorWorkspaceViewModel: ObservableObject {
         self.lighting = lighting
         self.brightness = brightness
         self.settings = settings
-        defaultZoomPreset = settings.defaultZoomPreset
-        defaultLightingPreset = settings.defaultLightingPreset
-        remembersLastWorkspaceState = settings.remembersLastWorkspaceState
-        workspaceState = remembersLastWorkspaceState
+        let storedDefaultZoomPreset = settings.defaultZoomPreset
+        let storedDefaultLightingPreset = settings.defaultLightingPreset
+        let storedPreferredAppLanguage = settings.preferredAppLanguage
+        let storedRemembersLastWorkspaceState = settings.remembersLastWorkspaceState
+        let initialWorkspaceState = storedRemembersLastWorkspaceState
             ? settings.lastWorkspaceState ?? Self.defaultWorkspaceState(
-                zoomPreset: defaultZoomPreset,
-                lightingPreset: defaultLightingPreset
+                zoomPreset: storedDefaultZoomPreset,
+                lightingPreset: storedDefaultLightingPreset
             )
             : Self.defaultWorkspaceState(
-                zoomPreset: defaultZoomPreset,
-                lightingPreset: defaultLightingPreset
+                zoomPreset: storedDefaultZoomPreset,
+                lightingPreset: storedDefaultLightingPreset
             )
+
+        defaultZoomPreset = storedDefaultZoomPreset
+        defaultLightingPreset = storedDefaultLightingPreset
+        preferredAppLanguage = storedPreferredAppLanguage
+        remembersLastWorkspaceState = storedRemembersLastWorkspaceState
+        workspaceState = initialWorkspaceState
+        zoomSliderValue = initialWorkspaceState.zoomValue
         lightingPanelIntensity = max(workspaceState.lightingIntensity, 0.65)
         cameraAuthorizationState = camera.authorizationState
     }
@@ -67,7 +77,7 @@ final class MirrorWorkspaceViewModel: ObservableObject {
             guard cameraAuthorizationState == .authorized else { return }
 
             camera.startSession()
-            await applyZoomPresetWithRetry(workspaceState.zoomPreset)
+            await applyZoomValueWithRetry(workspaceState.zoomValue)
             syncLightingFromWorkspace()
         }
     }
@@ -82,7 +92,7 @@ final class MirrorWorkspaceViewModel: ObservableObject {
                 guard cameraAuthorizationState == .authorized else { return }
 
                 camera.startSession()
-                await applyZoomPresetWithRetry(workspaceState.zoomPreset)
+                await applyZoomValueWithRetry(workspaceState.zoomValue)
                 syncLightingFromWorkspace()
             }
         case .inactive, .background:
@@ -105,10 +115,27 @@ final class MirrorWorkspaceViewModel: ObservableObject {
 
     func selectZoom(_ preset: ZoomPreset) {
         workspaceState.zoomPreset = preset
+        workspaceState.zoomValue = Double(preset.rawValue)
+        zoomSliderValue = workspaceState.zoomValue
         persistWorkspaceStateIfNeeded()
         Task {
-            await applyZoomPreset(preset)
+            await applyZoomFactor(for: workspaceState.zoomValue)
         }
+    }
+
+    func updateZoomSlider(_ value: Double) {
+        let clampedValue = min(max(value, Double(ZoomPreset.minusTwo.rawValue)), Double(ZoomPreset.two.rawValue))
+        workspaceState.zoomValue = clampedValue
+        workspaceState.zoomPreset = ZoomPreset.closest(to: clampedValue)
+        zoomSliderValue = clampedValue
+        persistWorkspaceStateIfNeeded()
+        Task {
+            await applyZoomFactor(for: clampedValue)
+        }
+    }
+
+    func finalizeZoomSlider() {
+        persistWorkspaceStateIfNeeded()
     }
 
     func toggleLightingPanel() {
@@ -120,7 +147,7 @@ final class MirrorWorkspaceViewModel: ObservableObject {
 
         isLightingPanelVisible.toggle()
         if isLightingPanelVisible, workspaceState.lightingIntensity > 0 {
-            brightness.applyTemporaryBrightness(CGFloat(workspaceState.lightingIntensity))
+            syncLightingFromWorkspace()
         }
     }
 
@@ -138,6 +165,11 @@ final class MirrorWorkspaceViewModel: ObservableObject {
     func setDefaultLightingPreset(_ preset: LightingPreset) {
         defaultLightingPreset = preset
         settings.defaultLightingPreset = preset
+    }
+
+    func setPreferredAppLanguage(_ language: AppLanguage) {
+        preferredAppLanguage = language
+        settings.preferredAppLanguage = language
     }
 
     func setRemembersLastWorkspaceState(_ remembers: Bool) {
@@ -217,6 +249,7 @@ private extension MirrorWorkspaceViewModel {
     ) -> MirrorWorkspaceState {
         var state = MirrorWorkspaceState()
         state.zoomPreset = zoomPreset
+        state.zoomValue = Double(zoomPreset.rawValue)
         state.activeLightingPreset = lightingPreset
         return state
     }
@@ -229,9 +262,17 @@ private extension MirrorWorkspaceViewModel {
         }
     }
 
-    func applyZoomPresetWithRetry(_ preset: ZoomPreset) async {
-        await applyZoomPreset(preset)
-        await applyZoomPreset(preset)
+    func applyZoomValueWithRetry(_ value: Double) async {
+        await applyZoomFactor(for: value)
+        await applyZoomFactor(for: value)
+    }
+
+    func applyZoomFactor(for value: Double) async {
+        do {
+            try await camera.setZoomFactor(ZoomPreset.zoomFactor(forSliderValue: value))
+        } catch {
+            return
+        }
     }
 
     func syncLightingFromWorkspace() {
@@ -245,7 +286,9 @@ private extension MirrorWorkspaceViewModel {
             preset: workspaceState.activeLightingPreset,
             intensity: workspaceState.lightingIntensity
         )
-        brightness.applyTemporaryBrightness(CGFloat(workspaceState.lightingIntensity))
+        brightness.applyTemporaryBrightness(
+            LightingEngine.recommendedScreenBrightness(for: workspaceState.lightingIntensity)
+        )
     }
 
     func persistWorkspaceStateIfNeeded() {

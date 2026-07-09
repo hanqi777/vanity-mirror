@@ -21,7 +21,63 @@ protocol CameraSessionControlling: AnyObject {
     func startSession()
     func stopSession()
     func setZoomPreset(_ preset: ZoomPreset) async throws
+    func setZoomFactor(_ factor: CGFloat) async throws
     func captureFrozenFrame() async throws -> CGImage
+}
+
+struct CameraSessionConfiguration {
+    static let preferredSharpZoomProductCap: CGFloat = 6
+    static let preferredSessionPresets: [AVCaptureSession.Preset] = [
+        .hd4K3840x2160,
+        .photo,
+        .high
+    ]
+    static let preferredFrontDeviceTypes: [AVCaptureDevice.DeviceType] = [
+        .builtInTrueDepthCamera,
+        .builtInWideAngleCamera
+    ]
+
+    static func preferredFrontDevice() -> AVCaptureDevice? {
+        let discoverySession = AVCaptureDevice.DiscoverySession(
+            deviceTypes: preferredFrontDeviceTypes,
+            mediaType: .video,
+            position: .front
+        )
+
+        return discoverySession.devices.first
+    }
+
+    static func bestFormat(for device: AVCaptureDevice) -> AVCaptureDevice.Format? {
+        device.formats
+            .filter { format in
+                format.videoSupportedFrameRateRanges.contains { $0.maxFrameRate >= 30 }
+            }
+            .max { lhs, rhs in
+                score(for: lhs) < score(for: rhs)
+            }
+    }
+
+    static func recommendedSharpZoomFactor(
+        maxAvailableZoom: CGFloat,
+        upscaleThreshold: CGFloat?
+    ) -> CGFloat {
+        let boundedAvailableZoom = max(1, maxAvailableZoom)
+        let boundedThreshold = upscaleThreshold.map { min(max($0, 1), boundedAvailableZoom) }
+        let productCap = min(preferredSharpZoomProductCap, boundedAvailableZoom)
+
+        if let boundedThreshold, boundedThreshold > 1 {
+            return min(boundedThreshold, productCap)
+        }
+
+        return productCap
+    }
+
+    private static func score(for format: AVCaptureDevice.Format) -> Int64 {
+        let dimensions = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
+        let area = Int64(dimensions.width) * Int64(dimensions.height)
+        let zoomHeadroom = Int64(format.videoMaxZoomFactor * 100)
+        return area * 1_000 + zoomHeadroom
+    }
 }
 
 final class CameraSessionController: NSObject, CameraSessionControlling {
@@ -67,6 +123,20 @@ final class CameraSessionController: NSObject, CameraSessionControlling {
 
     static func makePreviewlessStub() -> CameraSessionController {
         CameraSessionController(previewLayer: nil)
+    }
+
+    static func previewAlignedFrozenFrame(from image: CGImage, mirrored: Bool) -> CGImage {
+        var ciImage = CIImage(cgImage: image).oriented(.right)
+
+        if mirrored {
+            let width = ciImage.extent.width
+            let mirrorTransform = CGAffineTransform(scaleX: -1, y: 1)
+                .translatedBy(x: -width, y: 0)
+            ciImage = ciImage.transformed(by: mirrorTransform)
+        }
+
+        let bounds = ciImage.extent.integral
+        return Self.ciContext.createCGImage(ciImage, from: bounds) ?? image
     }
 
     func requestAccessIfNeeded() async {
@@ -126,14 +196,21 @@ final class CameraSessionController: NSObject, CameraSessionControlling {
     }
 
     func setZoomPreset(_ preset: ZoomPreset) async throws {
+        try await setZoomFactor(preset.cameraZoomFactor)
+    }
+
+    func setZoomFactor(_ factor: CGFloat) async throws {
         let device = try await configuredDeviceForZoom()
 
         try await withCheckedThrowingContinuation { continuation in
             sessionQueue.async {
                 do {
                     try device.lockForConfiguration()
-                    let maxZoom = max(1, device.activeFormat.videoMaxZoomFactor)
-                    device.videoZoomFactor = min(max(preset.rawValue, 1), maxZoom)
+                    let maxZoom = CameraSessionConfiguration.recommendedSharpZoomFactor(
+                        maxAvailableZoom: device.activeFormat.videoMaxZoomFactor,
+                        upscaleThreshold: device.activeFormat.videoZoomFactorUpscaleThreshold
+                    )
+                    device.videoZoomFactor = min(max(factor, 1), maxZoom)
                     device.unlockForConfiguration()
                     continuation.resume()
                 } catch {
@@ -199,14 +276,22 @@ private extension CameraSessionController {
             guard let self else { return }
 
             session.beginConfiguration()
-            session.sessionPreset = .high
+            if let preset = CameraSessionConfiguration.preferredSessionPresets.first(where: { self.session.canSetSessionPreset($0) }) {
+                session.sessionPreset = preset
+            }
 
             defer {
                 session.commitConfiguration()
                 applyMirroringIfPossible()
             }
 
-            guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front) else {
+            guard let device = CameraSessionConfiguration.preferredFrontDevice() else {
+                return
+            }
+
+            do {
+                try configureMirrorDevice(device)
+            } catch {
                 return
             }
 
@@ -250,6 +335,35 @@ private extension CameraSessionController {
             try? await Task.sleep(nanoseconds: 10_000_000)
         }
         throw CameraError.zoomUnavailable
+    }
+
+    func configureMirrorDevice(_ device: AVCaptureDevice) throws {
+        try device.lockForConfiguration()
+        defer { device.unlockForConfiguration() }
+
+        if let bestFormat = CameraSessionConfiguration.bestFormat(for: device) {
+            device.activeFormat = bestFormat
+        }
+
+        if device.isFocusModeSupported(.continuousAutoFocus) {
+            device.focusMode = .continuousAutoFocus
+        }
+
+        if device.isExposureModeSupported(.continuousAutoExposure) {
+            device.exposureMode = .continuousAutoExposure
+        }
+
+        if device.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) {
+            device.whiteBalanceMode = .continuousAutoWhiteBalance
+        }
+
+        if device.isSmoothAutoFocusSupported {
+            device.isSmoothAutoFocusEnabled = true
+        }
+
+        if device.isLowLightBoostSupported {
+            device.automaticallyEnablesLowLightBoostWhenAvailable = true
+        }
     }
 
     func applyMirroringIfPossible() {
@@ -309,8 +423,9 @@ extension CameraSessionController: AVCaptureVideoDataOutputSampleBufferDelegate 
         let bounds = CGRect(x: 0, y: 0, width: CVPixelBufferGetWidth(pixelBuffer), height: CVPixelBufferGetHeight(pixelBuffer))
 
         guard let cgImage = Self.ciContext.createCGImage(ciImage, from: bounds) else { return }
+        let alignedImage = Self.previewAlignedFrozenFrame(from: cgImage, mirrored: isMirroredPreviewEnabled)
         latestFrameImageLock.lock()
-        latestFrameImage = cgImage
+        latestFrameImage = alignedImage
         latestFrameImageLock.unlock()
     }
 }
